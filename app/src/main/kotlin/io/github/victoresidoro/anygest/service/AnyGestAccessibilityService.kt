@@ -184,11 +184,9 @@ class AnyGestAccessibilityService : AccessibilityService() {
         scope.launch {
             settings.configuration.collect { updated ->
                 val configuration = updated.copy(platform = platformDefaults())
-                performer.alternateHome = configuration.alternateHome
                 Trace.note(
                     "settings in use: Recents hold ${configuration.recentsHoldMs}ms, bottom swipe " +
-                        "${configuration.bottomMinimumSwipeDistanceDp}dp, still box ${configuration.holdStillnessDp}dp, " +
-                        "alternate home ${configuration.alternateHome ?: "off"}",
+                        "${configuration.bottomMinimumSwipeDistanceDp}dp, still box ${configuration.holdStillnessDp}dp",
                 )
                 stripHost.configure(configuration)
                 if (!running) stripHost.startSettle()

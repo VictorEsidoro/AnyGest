@@ -18,8 +18,6 @@
 package io.github.victoresidoro.anygest.service
 
 import android.accessibilityservice.AccessibilityService
-import android.content.ComponentName
-import android.content.Intent
 import android.os.SystemClock
 import android.util.Log
 import android.widget.Toast
@@ -36,82 +34,21 @@ class GestureActionPerformer(private val service: AccessibilityService) {
 
     private val switcher = AppSwitcher(service)
 
-    /** The launcher Home opens instead of the system's, kept current by the service from the settings. */
-    @Volatile
-    var alternateHome: String? = null
-        set(value) {
-            field = value
-            inUse = value
-        }
-
     fun perform(action: GestureAction): Boolean {
         val startedMs = SystemClock.uptimeMillis()
         val done = dispatch(action)
-        val viaOther = action == GestureAction.Home && alternateHome != null
-        Trace.performed(startedMs, if (viaOther) "${action.id} (alternate)" else action.id, done)
+        Trace.performed(startedMs, action.id, done)
         return done
     }
 
     private fun dispatch(action: GestureAction): Boolean = when (action) {
         GestureAction.Back -> global(action, AccessibilityService.GLOBAL_ACTION_BACK)
-        GestureAction.Home -> home(action)
+        GestureAction.Home -> global(action, AccessibilityService.GLOBAL_ACTION_HOME)
         GestureAction.Recents -> global(action, AccessibilityService.GLOBAL_ACTION_RECENTS)
         // Android has no global action for these two, so they launch an app instead.
         GestureAction.PreviousApp -> switcher.step(toPrevious = true)
         GestureAction.NextApp -> switcher.step(toPrevious = false)
         GestureAction.CircleToSearch -> circleToSearch()
-    }
-
-    /**
-     * With an alternate home set, Home opens that launcher's home screen and Recents and the
-     * animations stay with the system launcher. When it cannot be opened (uninstalled, or the
-     * start refused) the system's Home answers, so the gesture never goes dead.
-     */
-    private fun home(action: GestureAction): Boolean {
-        val target = alternateHome
-        if (target != null) {
-            val problem = openHomeOf(target)
-            if (problem == null) return true
-            fail(action, "alternate home $target: $problem")
-        }
-        return global(action, AccessibilityService.GLOBAL_ACTION_HOME)
-    }
-
-    /**
-     * Null when started, otherwise why it was not. The launcher's home screen is started as an
-     * ordinary activity, by name and without the Home category: with that category the system
-     * takes it for "go home" and brings its own launcher to the front first, which is the screen
-     * that flashed up before the chosen launcher. If that start is refused, the plain Home
-     * intent is tried before giving up.
-     */
-    private fun openHomeOf(packageName: String): String? {
-        val flags = Intent.FLAG_ACTIVITY_NEW_TASK or
-            Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED or
-            Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS
-        val homeIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setPackage(packageName)
-        val component = homeActivityOf(homeIntent)
-        if (component != null) {
-            val plain = Intent(Intent.ACTION_MAIN).setComponent(component).addFlags(flags)
-            if (start(plain) == null) return null
-        }
-        return start(homeIntent.addFlags(flags))
-    }
-
-    /** The launcher's own Home activity, or null when it cannot be told from here. */
-    private fun homeActivityOf(homeIntent: Intent): ComponentName? = try {
-        service.packageManager.queryIntentActivities(homeIntent, 0)
-            .firstOrNull { it.activityInfo.exported }
-            ?.activityInfo
-            ?.let { ComponentName(it.packageName, it.name) }
-    } catch (t: Throwable) {
-        null
-    }
-
-    private fun start(intent: Intent): String? = try {
-        service.startActivity(intent)
-        null
-    } catch (t: Throwable) {
-        t.javaClass.simpleName
     }
 
     // A service that was unbound throws here instead of returning false, and an uncaught throw
@@ -151,11 +88,6 @@ class GestureActionPerformer(private val service: AccessibilityService) {
 
         @Volatile
         var lastFailure: String? = null
-            private set
-
-        /** The alternate home in effect, for the diagnostics. */
-        @Volatile
-        var inUse: String? = null
             private set
     }
 }
