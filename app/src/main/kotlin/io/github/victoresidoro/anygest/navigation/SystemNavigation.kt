@@ -18,6 +18,7 @@
 package io.github.victoresidoro.anygest.navigation
 
 import android.content.ActivityNotFoundException
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Build
@@ -58,20 +59,35 @@ object SystemNavigation {
     /** For builds older than the HyperOS property. */
     fun miuiVersion(): String? = property("ro.miui.ui.version.name")
 
+    /**
+     * The HyperOS screen with the Gestures / Buttons picker. The vendor action below opens an
+     * older plain page ("Modo de navegação") where picking another mode does nothing on
+     * HyperOS; the gear on that page leads to this one, which is where the choice is applied.
+     */
+    private val MODE_SCREEN = ComponentName(
+        "com.android.settings",
+        "com.android.settings.Settings\$GestureNavigationSettingsActivity",
+    )
+
     /** Opens the navigation-mode screen. It does not pick a mode: that stays with the user. */
     fun openModeScreen(context: Context): Boolean {
         if (!onXiaomiRom()) return false
-        val intent = Intent(MODE_SCREEN_ACTION).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        return try {
-            context.startActivity(intent)
-            true
-        } catch (e: ActivityNotFoundException) {
-            Log.w(TAG, "No navigation-mode screen on this build", e)
-            false
-        } catch (e: SecurityException) {
-            Log.w(TAG, "The navigation-mode screen refused the launch", e)
-            false
+        val flags = Intent.FLAG_ACTIVITY_NEW_TASK
+        val attempts = listOf(
+            Intent().setComponent(MODE_SCREEN).addFlags(flags),
+            Intent(MODE_SCREEN_ACTION).addFlags(flags),
+        )
+        for (intent in attempts) {
+            try {
+                context.startActivity(intent)
+                return true
+            } catch (e: ActivityNotFoundException) {
+                Log.w(TAG, "No navigation-mode screen for $intent", e)
+            } catch (e: SecurityException) {
+                Log.w(TAG, "The navigation-mode screen refused the launch: $intent", e)
+            }
         }
+        return false
     }
 
     // A hidden API: any failure reads as "not there" instead of crashing on other brands.

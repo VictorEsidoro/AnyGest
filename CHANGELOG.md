@@ -22,6 +22,7 @@ AnyGest's own code base: the parts that still came from HyperGesture are rewritt
 - The log now says which Recents hold and swipe settings are in use, notes every tap on the gestures on/off button, and traces each touch the moment it reaches a strip, so a gesture that does nothing can be told from a touch the strips never received.
 - In test builds the log keeps listing the windows the system shows for 25 seconds after a gesture, not only the first few, so what appears when the recents screen is left can be seen.
 - The bottom strip is never shorter than the system gesture zone (52 dp), even when the bar inset reads zero (it was left at 96 px after the screen was switched off and on).
+- The shortcut to the navigation screen now opens the HyperOS screen with the Gestures / Buttons picker. It used to open an older plain "Navigation mode" page where picking another mode did nothing; the old page stays as a fallback.
 
 ### Português
 
@@ -41,6 +42,7 @@ O código passa a ser todo do AnyGest: as partes que ainda vinham do HyperGestur
 - O log agora informa a espera do Recents e a distância do gesto em uso, anota cada toque no botão de ligar e desligar os gestos e registra cada toque no instante em que chega a uma faixa, para separar um gesto que não faz nada de um toque que as faixas nunca receberam.
 - Nas versões de teste, o log continua listando as janelas que o sistema mostra por 25 segundos depois de um gesto, e não só as primeiras, para ver o que aparece quando a tela de Recentes é fechada.
 - A faixa de baixo nunca fica menor que a zona de gestos do sistema (52 dp), mesmo quando o inset da barra aparece como zero (ela ficava com 96 px depois de apagar e acender a tela).
+- O atalho para a tela de navegação agora abre a tela do HyperOS com a escolha Gestos / Botões. Antes abria uma página simples e antiga, "Modo de navegação", onde escolher outro modo não fazia nada; ela continua como alternativa.
 
 ## 4.4.4
 
