@@ -366,7 +366,9 @@ An Android project in **Kotlin + Jetpack Compose**, with gesture recognition kep
 Kotlin (no Android types) so it can be tested on the JVM. Building, testing and on-device
 debugging are covered in [`docs/development.md`](docs/development.md); what HyperOS does and
 doesn't allow about the navigation bar is in
-[`docs/hyperos-navigation.md`](docs/hyperos-navigation.md).
+[`docs/hyperos-navigation.md`](docs/hyperos-navigation.md), and the cause of the wrong Recents animation
+with a third-party launcher, found by Victor Eduardo (@victoresidoro), is in
+[`docs/hyperos-recents.md`](docs/hyperos-recents.md).
 
 In AnyGest, the [`fork-apk.yaml`](.github/workflows/fork-apk.yaml) workflow runs the tests and
 lint, builds the signed release APK and publishes a Release with the `.apk` whenever

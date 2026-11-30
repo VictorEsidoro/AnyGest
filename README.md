@@ -373,7 +373,9 @@ Projeto Android em **Kotlin + Jetpack Compose**, com o reconhecimento de gestos 
 código puro (sem tipos do Android) para ser testado na JVM. O passo a passo de build, testes e
 depuração no aparelho está em [`docs/development.md`](docs/development.md), e o que o HyperOS
 permite ou não sobre a barra de navegação está em
-[`docs/hyperos-navigation.md`](docs/hyperos-navigation.md).
+[`docs/hyperos-navigation.md`](docs/hyperos-navigation.md), e a causa da animação errada dos Recentes
+com launcher de terceiros, encontrada por Victor Eduardo (@victoresidoro), está em
+[`docs/hyperos-recents.md`](docs/hyperos-recents.md).
 
 No AnyGest, o workflow [`fork-apk.yaml`](.github/workflows/fork-apk.yaml) roda os testes e o
 lint, gera o APK release assinado e publica um Release com o `.apk` sempre que o `versionName`
