@@ -26,10 +26,10 @@ import android.graphics.drawable.AdaptiveIconDrawable
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.os.Build
+import android.util.DisplayMetrics
 import androidx.annotation.RequiresApi
 import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.createBitmap
-import androidx.core.graphics.drawable.toBitmap
 
 /** What a card in AnyGest's Recents shows for one app: its name, its colour and its logo. */
 internal class CardLook(val label: String, val color: Int, val onColor: Int, val logo: Bitmap?)
@@ -37,10 +37,11 @@ internal class CardLook(val label: String, val color: Int, val onColor: Int, val
 /**
  * Builds a card from the app's own icon, so no screenshot is ever taken.
  *
- * An adaptive icon (almost every app today) has two layers: the background gives the card its
- * colour, exactly as the icon shows it, and the foreground is drawn large in the middle. An old
- * single-layer icon is drawn whole, on the colour the app chose for its splash screen or, when
- * it chose none, the icon's most common saturated colour.
+ * The icon is drawn whole, cut to the system's icon shape exactly as the launcher shows it, at
+ * the size it is shown and from the densest version the app ships, so a vector icon comes out
+ * sharp at any size. An adaptive icon (almost every app today) gives the card its background
+ * layer's colour; an old single-layer icon sits on the colour the app chose for its splash
+ * screen or, when it chose none, its most common saturated colour.
  */
 internal object CardLooks {
 
@@ -49,19 +50,29 @@ internal object CardLooks {
         val label = runCatching {
             packageManager.getApplicationLabel(packageManager.getApplicationInfo(packageName, 0)).toString()
         }.getOrDefault(packageName)
-        val icon = runCatching { packageManager.getApplicationIcon(packageName) }.getOrNull()
-            ?: return look(label, Color.DKGRAY, null)
+        val icon = sharpestIcon(context, packageName) ?: return look(label, Color.DKGRAY, null)
+        val logo = render(icon, logoPx)
         if (icon is AdaptiveIconDrawable) {
-            val background = icon.background?.let(::colorOf) ?: Color.WHITE
-            // The foreground is drawn on 108 units of which 72 are the visible logo: drawing it
-            // 1.5 times larger than the logo leaves the logo itself at logoPx.
-            val logo = icon.foreground?.let { render(it, (logoPx * FOREGROUND_SCALE).toInt()) }
-            return look(label, background, logo)
+            return look(label, icon.background?.let(::colorOf) ?: Color.WHITE, logo)
         }
         val splash = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) splashColor(context, packageName) else null
-        val logo = runCatching { icon.toBitmap(logoPx, logoPx) }.getOrNull()
         val color = splash?.takeUnless(::isNeutral) ?: logo?.let(::dominant) ?: Color.DKGRAY
         return look(label, color, logo)
+    }
+
+    /**
+     * The app's icon from its densest resources: the one the system hands out is the screen's
+     * density, which a large card would have to enlarge and blur.
+     */
+    private fun sharpestIcon(context: Context, packageName: String): Drawable? {
+        val packageManager = context.packageManager
+        val dense = runCatching {
+            val info = packageManager.getApplicationInfo(packageName, 0)
+            if (info.icon == 0) return@runCatching null
+            packageManager.getResourcesForApplication(info)
+                .getDrawableForDensity(info.icon, DisplayMetrics.DENSITY_XXXHIGH, null)
+        }.getOrNull()
+        return dense ?: runCatching { packageManager.getApplicationIcon(packageName) }.getOrNull()
     }
 
     private fun look(label: String, color: Int, logo: Bitmap?): CardLook {
@@ -149,7 +160,6 @@ internal object CardLooks {
         for (color in pixels) if (Color.alpha(color) > OPAQUE_ALPHA) action(color)
     }
 
-    private const val FOREGROUND_SCALE = 1.5f
     private const val SAMPLE_PX = 32
     private const val HUE_BUCKETS = 12
     private const val MIN_SATURATED_SHARE = 0.15f

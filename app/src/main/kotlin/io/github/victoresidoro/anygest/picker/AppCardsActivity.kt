@@ -66,6 +66,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -79,6 +80,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
+import androidx.compose.ui.zIndex
 import io.github.victoresidoro.anygest.R
 import io.github.victoresidoro.anygest.ui.theme.AnyGestTheme
 import kotlin.math.absoluteValue
@@ -195,10 +197,12 @@ private fun Carousel(initial: List<String>, onPick: (String) -> Unit, onDismiss:
         val aspect = maxHeight / maxWidth.coerceAtLeast(1.dp)
         val cardWidth = maxWidth * CARD_WIDTH_SHARE
         val side = (maxWidth - cardWidth) / 2
+        val cardWidthPx = with(LocalDensity.current) { cardWidth.toPx() }
         HorizontalPager(
             state = pager,
             contentPadding = PaddingValues(horizontal = side),
-            pageSpacing = 12.dp,
+            // The stacked neighbours reach past the viewport, so they are composed ahead.
+            beyondViewportPageCount = 2,
             modifier = Modifier
                 .fillMaxWidth()
                 .graphicsLayer {
@@ -210,15 +214,21 @@ private fun Carousel(initial: List<String>, onPick: (String) -> Unit, onDismiss:
                 },
         ) { page ->
             val app = apps.getOrNull(page) ?: return@HorizontalPager
-            val offset = (pager.currentPage - page + pager.currentPageOffsetFraction).absoluteValue.coerceIn(0f, 1f)
+            // Positive for cards left of the centre one, negative for those right of it.
+            val signed = (pager.currentPage - page + pager.currentPageOffsetFraction).coerceIn(-2f, 2f)
+            val offset = signed.absoluteValue.coerceAtMost(1f)
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.graphicsLayer {
-                    val scale = lerp(1f, SIDE_SCALE, offset)
-                    scaleX = scale
-                    scaleY = scale
-                    alpha = lerp(1f, SIDE_ALPHA, offset)
-                },
+                // Stacked: each card is pulled towards the centre one and slides under the card
+                // on its right, so the newest is always on top, as in the system's Recents.
+                modifier = Modifier
+                    .zIndex(page.toFloat())
+                    .graphicsLayer {
+                        translationX = signed * cardWidthPx * STACK_OVERLAP
+                        val scale = lerp(1f, SIDE_SCALE, offset)
+                        scaleX = scale
+                        scaleY = scale
+                    },
             ) {
                 AppCard(
                     packageName = app,
@@ -286,7 +296,12 @@ private fun AppCard(
         // The app's icon and name above the card, as on the iPhone.
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.width(width)) {
             look?.logo?.let {
-                Image(bitmap = it.asImageBitmap(), contentDescription = null, modifier = Modifier.size(22.dp))
+                Image(
+                    bitmap = it.asImageBitmap(),
+                    contentDescription = null,
+                    filterQuality = FilterQuality.High,
+                    modifier = Modifier.size(22.dp),
+                )
                 Spacer(Modifier.width(8.dp))
             }
             Text(
@@ -311,10 +326,12 @@ private fun AppCard(
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                 look?.logo?.let {
+                    // Drawn at exactly the pixels it was rendered at, so nothing is rescaled.
                     Image(
                         bitmap = it.asImageBitmap(),
                         contentDescription = null,
-                        modifier = Modifier.size(width * LOGO_SHARE * LOGO_DRAWN),
+                        filterQuality = FilterQuality.High,
+                        modifier = Modifier.size(with(density) { logoPx.toDp() }),
                     )
                 }
                 Spacer(Modifier.height(12.dp))
@@ -336,15 +353,11 @@ private fun AppCard(
 private const val SCRIM_ALPHA = 0.55f
 private const val CARD_WIDTH_SHARE = 0.62f
 private const val CARD_CORNER_DP = 28
-/** Share of the card width the logo's visible part takes. */
-private const val LOGO_SHARE = 0.42f
-/**
- * An adaptive foreground is rendered 1.5 times the logo, so it is drawn at that size too; an old
- * single-layer icon is the logo itself and comes out a little larger, which reads fine.
- */
-private const val LOGO_DRAWN = 1.5f
-private const val SIDE_SCALE = 0.88f
-private const val SIDE_ALPHA = 0.75f
+/** Share of the card width the icon takes. */
+private const val LOGO_SHARE = 0.5f
+private const val SIDE_SCALE = 0.9f
+/** Share of a card's width a neighbour is pulled in by, so it is half covered. */
+private const val STACK_OVERLAP = 0.55f
 private const val ENTRANCE_MS = 220
 private const val ENTRANCE_SCALE = 0.92f
 private const val ENTRANCE_RISE_PX = 120f
