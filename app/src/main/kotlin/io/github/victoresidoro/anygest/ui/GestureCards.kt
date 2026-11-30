@@ -30,12 +30,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import java.util.Locale
 import kotlin.math.roundToInt
 import io.github.victoresidoro.anygest.R
 import io.github.victoresidoro.anygest.gesture.GestureConfiguration
@@ -125,7 +125,10 @@ private fun ScaleSlider(label: String, value: Float, onCommit: (Float) -> Unit) 
     label = label,
     value = value * SCALE_STEPS,
     range = 0f..SCALE_STEPS,
-    formatter = { tenths -> stringResource(R.string.value_scale, String.format(Locale.getDefault(), "%.1f", tenths / SCALE_STEPS)) },
+    formatter = { tenths ->
+        val locale = LocalConfiguration.current.locales[0]
+        stringResource(R.string.value_scale, String.format(locale, "%.1f", tenths / SCALE_STEPS))
+    },
 ) { raw -> onCommit(raw.roundToInt() / SCALE_STEPS) }
 
 private const val SCALE_STEPS = 10f
