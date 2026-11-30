@@ -61,7 +61,7 @@ internal class EdgeIndicatorOverlay(
     private val depthPx: Int =
         ceil((EdgeIndicator.MAX_RISE_DP + MARGIN_DP) * geometry.density).toInt()
 
-    private val window = GhostWindow(
+    private val window = QuietWindow(
         windowManager,
         view,
         "$edge indicator",
@@ -77,11 +77,11 @@ internal class EdgeIndicatorOverlay(
     // Whether this touch's shape is up, so a re-arm after pulling back does not restart it.
     private var shown = false
 
-    fun install() = window.install()
+    fun install() = window.attach()
 
     fun remove() {
         hide()
-        window.remove()
+        window.detach()
     }
 
     /** Applies one tracker verdict, with the finger at raw [x],[y]. */
@@ -97,21 +97,21 @@ internal class EdgeIndicatorOverlay(
     /** The finger left without a verdict, such as a second pointer or a cancel. */
     fun release() {
         shown = false
-        view.release { window.light(false) }
+        view.release { window.setLit(false) }
     }
 
     /** Immediate: a replay must never land under a visible window. */
     fun hide() {
         shown = false
         view.reset()
-        window.light(false)
+        window.setLit(false)
     }
 
     private fun show(x: Float, y: Float) {
         if (!shown) {
             shown = true
             view.start(along(x, y))
-            window.light(true)
+            window.setLit(true)
         }
         view.moveTo(along(x, y), risePx(x, y))
     }

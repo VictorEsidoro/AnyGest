@@ -77,7 +77,6 @@ class GestureSettingsRepository(private val context: Context) {
         this[HAPTIC_FEEDBACK] = c.hapticFeedbackEnabled
         this[HAPTIC_STRENGTH] = c.hapticStrength.name
         this[HAPTIC_CONFIRM] = c.hapticConfirmEnabled
-        this[LANDSCAPE_CONFIRM] = c.landscapeConfirmEnabled
         this[EDGE_ANIMATION] = c.edgeAnimation.name
         this[SIDE_LENGTH_PERCENT] = c.sideLengthPercent
         this[SIDE_POSITION] = c.sidePosition.name
@@ -109,7 +108,6 @@ class GestureSettingsRepository(private val context: Context) {
             hapticFeedbackEnabled = saved[HAPTIC_FEEDBACK] ?: d.hapticFeedbackEnabled,
             hapticStrength = namedIn(HapticStrength.entries, saved[HAPTIC_STRENGTH]) ?: d.hapticStrength,
             hapticConfirmEnabled = saved[HAPTIC_CONFIRM] ?: d.hapticConfirmEnabled,
-            landscapeConfirmEnabled = saved[LANDSCAPE_CONFIRM] ?: d.landscapeConfirmEnabled,
             edgeAnimation = namedIn(EdgeAnimation.entries, saved[EDGE_ANIMATION]) ?: d.edgeAnimation,
             sideLengthPercent = (saved[SIDE_LENGTH_PERCENT] ?: d.sideLengthPercent)
                 .coerceIn(SettingsLimits.SIDE_LENGTH_PERCENT),
@@ -163,7 +161,6 @@ class GestureSettingsRepository(private val context: Context) {
         val HAPTIC_FEEDBACK = booleanPreferencesKey("haptic_feedback_enabled")
         val HAPTIC_STRENGTH = stringPreferencesKey("haptic_strength")
         val HAPTIC_CONFIRM = booleanPreferencesKey("haptic_confirm_enabled")
-        val LANDSCAPE_CONFIRM = booleanPreferencesKey("landscape_confirm_enabled")
         val EDGE_ANIMATION = stringPreferencesKey("edge_animation")
         val SIDE_LENGTH_PERCENT = intPreferencesKey("side_length_percent")
         val SIDE_POSITION = stringPreferencesKey("side_position")

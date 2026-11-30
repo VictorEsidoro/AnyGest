@@ -21,7 +21,6 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Color
 import android.util.Log
-import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 import io.github.victoresidoro.anygest.diagnostics.Trace
@@ -47,7 +46,6 @@ internal class StripTouchView(
     private val edge: ScreenEdge,
     private val tracker: GestureTracker,
     private val feel: StripFeel,
-    private val belly: BackBellyOverlay?,
     private val drop: EdgeIndicatorOverlay?,
     private val listener: Listener,
 ) : View(context) {
@@ -63,9 +61,6 @@ internal class StripTouchView(
         fun touchEngaged(token: Long)
 
         fun longPressPending(token: Long, waitMs: Long)
-
-        /** False when the landscape pill holds the gesture back. */
-        fun admit(action: GestureAction, edge: ScreenEdge): Boolean
 
         fun fire(token: Long, action: GestureAction, edge: ScreenEdge)
 
@@ -179,7 +174,6 @@ internal class StripTouchView(
 
     /** The shapes move first: a replay must never land under a visible window. */
     private fun follow(action: TrackerAction, sample: TouchSample, atRelease: Boolean): Boolean {
-        belly?.follow(action, samples.firstOrNull()?.yPx ?: sample.yPx, inwardPx(sample))
         drop?.follow(action, sample.xPx, sample.yPx)
         return react(action, atRelease)
     }
@@ -223,12 +217,6 @@ internal class StripTouchView(
     private fun fire(action: GestureAction) {
         listener.touchEngaged(token)
         stopTimers()
-        // Held behind the landscape pill: a lighter click, since nothing happened yet.
-        if (!listener.admit(action, edge)) {
-            outcome = "${action.id} held for the landscape pill"
-            if (feel.enabled) performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-            return
-        }
         outcome = action.id
         val clickedOnArming = clicked
         if (action == GestureAction.CircleToSearch) {
@@ -252,18 +240,12 @@ internal class StripTouchView(
     }
 
     private fun settleShapes() {
-        belly?.collapse()
         drop?.release()
     }
 
     private fun stopTimers() {
         removeCallbacks(holdTimer)
         removeCallbacks(longPressTimer)
-    }
-
-    private fun inwardPx(sample: TouchSample): Float {
-        val down = samples.firstOrNull() ?: return 0f
-        return if (edge == ScreenEdge.RIGHT) down.xPx - sample.xPx else sample.xPx - down.xPx
     }
 
     // A strip taken off the screen mid-touch never sees its UP; its timers must not fire after.

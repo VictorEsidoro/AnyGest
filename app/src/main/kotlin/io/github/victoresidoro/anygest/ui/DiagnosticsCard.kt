@@ -37,31 +37,31 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import io.github.victoresidoro.anygest.R
 import io.github.victoresidoro.anygest.diagnostics.DiagnosticReport
-import io.github.victoresidoro.anygest.diagnostics.Diagnostics
+import io.github.victoresidoro.anygest.diagnostics.HealthCheck
 
 private const val FAILURE_PREVIEW_CHARS = 1200
 
 @Composable
-internal fun DiagnosticsContent(diagnostics: Diagnostics, onRefresh: () -> Unit) {
+internal fun DiagnosticsContent(diagnostics: HealthCheck, onRefresh: () -> Unit) {
     DiagnosticButtons(diagnostics, onRefresh)
 
     val none = stringResource(R.string.diag_none)
     listOf(
-        stringResource(R.string.diag_android_version) to "${diagnostics.androidRelease} (API ${diagnostics.sdkInt})",
-        stringResource(R.string.diag_device) to "${diagnostics.manufacturer} ${diagnostics.model}",
-        stringResource(R.string.diag_hyperos) to (diagnostics.hyperOsVersion ?: diagnostics.miuiVersion ?: none),
-        stringResource(R.string.diag_navigation_mode) to diagnostics.navigationMode.name,
-        stringResource(R.string.diag_service_enabled) to "${diagnostics.accessibilityServiceEnabled}",
-        stringResource(R.string.diag_service_running) to "${diagnostics.accessibilityServiceRunning}",
+        stringResource(R.string.diag_android_version) to "${diagnostics.androidVersion} (API ${diagnostics.apiLevel})",
+        stringResource(R.string.diag_device) to "${diagnostics.maker} ${diagnostics.device}",
+        stringResource(R.string.diag_hyperos) to (diagnostics.hyperOs ?: diagnostics.miui ?: none),
+        stringResource(R.string.diag_navigation_mode) to diagnostics.navMode.name,
+        stringResource(R.string.diag_service_enabled) to "${diagnostics.serviceListed}",
+        stringResource(R.string.diag_service_running) to "${diagnostics.serviceRunning}",
         stringResource(R.string.diag_adb_mode) to "${diagnostics.adbMode}",
-        stringResource(R.string.diag_integration) to diagnostics.navigationIntegrationId,
-        stringResource(R.string.diag_last_failure) to (diagnostics.lastGlobalActionFailure ?: none),
-        stringResource(R.string.label_last_app_switch_failure) to (diagnostics.lastAppSwitchFailure ?: none),
-        stringResource(R.string.diag_app_version) to diagnostics.appVersionName,
+        stringResource(R.string.diag_integration) to diagnostics.romFamily,
+        stringResource(R.string.diag_last_failure) to (diagnostics.lastActionRefusal ?: none),
+        stringResource(R.string.label_last_app_switch_failure) to (diagnostics.lastSwitchProblem ?: none),
+        stringResource(R.string.diag_app_version) to diagnostics.appVersion,
         stringResource(R.string.diag_license) to stringResource(R.string.value_license),
     ).forEach { (name, value) -> Fact(name, value) }
 
-    diagnostics.lastRecordedFailure?.let { failure ->
+    diagnostics.lastCrash?.let { failure ->
         Note(stringResource(R.string.diag_recorded_failure), Modifier.padding(top = 8.dp))
         Mono(failure.take(FAILURE_PREVIEW_CHARS))
     }
@@ -87,7 +87,7 @@ private fun Fact(name: String, value: String) {
 }
 
 @Composable
-private fun DiagnosticButtons(diagnostics: Diagnostics, onRefresh: () -> Unit) {
+private fun DiagnosticButtons(diagnostics: HealthCheck, onRefresh: () -> Unit) {
     val context = LocalContext.current
     val sourceUrl = stringResource(R.string.url_source)
     val copiedMessage = stringResource(R.string.diag_log_copied)

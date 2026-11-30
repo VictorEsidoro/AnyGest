@@ -80,7 +80,6 @@
     <string name="edge_animation_lens_arrow">Lente com seta</string>
     <string name="edge_animation_dot">Ponto claro</string>
     <string name="edge_animation_dot_dark">Ponto escuro</string>
-    <string name="label_landscape_confirm">Deslizar duas vezes para sair de um app deitado</string>
     <string name="label_haptic_confirm">Clique extra quando o gesto for executado</string>
     <string name="label_side_length">Comprimento das bordas laterais</string>
     <string name="label_side_position">Posição das bordas laterais</string>

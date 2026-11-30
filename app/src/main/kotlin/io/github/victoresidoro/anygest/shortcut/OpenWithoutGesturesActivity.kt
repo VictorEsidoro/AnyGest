@@ -23,7 +23,7 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.lifecycle.lifecycleScope
 import io.github.victoresidoro.anygest.R
-import io.github.victoresidoro.anygest.diagnostics.DiagnosticsCollector
+import io.github.victoresidoro.anygest.diagnostics.HealthCheck
 import io.github.victoresidoro.anygest.service.ExceptionWatchService
 import io.github.victoresidoro.anygest.service.GesturePower
 import io.github.victoresidoro.anygest.settings.GestureSettingsRepository
@@ -74,7 +74,7 @@ class OpenWithoutGesturesActivity : ComponentActivity() {
             Toast.makeText(this, R.string.shortcut_not_listed, Toast.LENGTH_LONG).show()
             return false
         }
-        if (!DiagnosticsCollector.isAccessibilityServiceEnabled(this)) {
+        if (!HealthCheck.isServiceListed(this)) {
             store.note("shortcut: gestures already off, opening $packageName")
             return false
         }

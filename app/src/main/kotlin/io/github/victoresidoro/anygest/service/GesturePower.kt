@@ -19,7 +19,7 @@ package io.github.victoresidoro.anygest.service
 
 import android.content.Context
 import android.os.SystemClock
-import io.github.victoresidoro.anygest.diagnostics.DiagnosticsCollector
+import io.github.victoresidoro.anygest.diagnostics.HealthCheck
 import io.github.victoresidoro.anygest.diagnostics.Trace
 import io.github.victoresidoro.anygest.navigation.SystemNavigation
 import io.github.victoresidoro.anygest.setup.SecureSettingsAccess
@@ -63,7 +63,7 @@ internal object GesturePower {
     fun restoreIfNeeded(context: Context) {
         val store = SetupStore(context)
         if (!SecureSettingsAccess.canWrite(context) || !store.autoRestore || store.userPaused) return
-        if (DiagnosticsCollector.isAccessibilityServiceEnabled(context)) return
+        if (HealthCheck.isServiceListed(context)) return
         // The service is down and nobody meant it to be: if the process died, no callback ran
         // and the bar may still be hidden, so show it before anything else.
         val intentional = store.pausedForApp != null
@@ -90,7 +90,7 @@ internal object GesturePower {
             Trace.note("power button: tap ignored, the service was just asked to start")
             return true
         }
-        val enabled = DiagnosticsCollector.isAccessibilityServiceEnabled(context)
+        val enabled = HealthCheck.isServiceListed(context)
         Trace.note("power button: tapped, service enabled=$enabled")
         return if (enabled) {
             switchOff(context)

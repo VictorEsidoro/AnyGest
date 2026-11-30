@@ -24,7 +24,7 @@ import android.app.job.JobService
 import android.content.ComponentName
 import android.content.Context
 import android.provider.Settings
-import io.github.victoresidoro.anygest.diagnostics.DiagnosticsCollector
+import io.github.victoresidoro.anygest.diagnostics.HealthCheck
 import io.github.victoresidoro.anygest.setup.SecureSettingsAccess
 import io.github.victoresidoro.anygest.setup.SetupStore
 
@@ -40,7 +40,7 @@ class RecoveryJob : JobService() {
     override fun onStartJob(params: JobParameters?): Boolean {
         val store = SetupStore(this)
         // An exception-app pause switches the service off on purpose; that is not a fault.
-        if (!DiagnosticsCollector.isAccessibilityServiceEnabled(this) && store.pausedForApp == null) {
+        if (!HealthCheck.isServiceListed(this) && store.pausedForApp == null) {
             val raw = Settings.Secure.getString(contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES)
             val flag = Settings.Secure.getInt(contentResolver, Settings.Secure.ACCESSIBILITY_ENABLED, -1)
                 .takeIf { it >= 0 }

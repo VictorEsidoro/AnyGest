@@ -31,7 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import io.github.victoresidoro.anygest.R
-import io.github.victoresidoro.anygest.diagnostics.DiagnosticsCollector
+import io.github.victoresidoro.anygest.diagnostics.HealthCheck
 import io.github.victoresidoro.anygest.service.GesturePower
 import io.github.victoresidoro.anygest.setup.SecureSettingsAccess
 import io.github.victoresidoro.anygest.setup.SetupStore
@@ -47,7 +47,7 @@ internal fun PowerCard(modifier: Modifier = Modifier) {
     if (!SecureSettingsAccess.canWrite(context)) return
     var on by remember {
         mutableStateOf(
-            DiagnosticsCollector.isAccessibilityServiceEnabled(context) && !SetupStore(context).userPaused,
+            HealthCheck.isServiceListed(context) && !SetupStore(context).userPaused,
         )
     }
     Panel(modifier) {

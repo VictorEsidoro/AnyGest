@@ -29,7 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import io.github.victoresidoro.anygest.R
-import io.github.victoresidoro.anygest.diagnostics.Diagnostics
+import io.github.victoresidoro.anygest.diagnostics.HealthCheck
 import io.github.victoresidoro.anygest.gesture.GestureConfiguration
 import io.github.victoresidoro.anygest.navigation.NavigationMode
 import io.github.victoresidoro.anygest.navigation.SystemNavigation
@@ -205,7 +205,7 @@ internal fun AnchorScope.AdbSection(env: SectionEnv) {
 }
 
 @Composable
-internal fun AnchorScope.AboutSection(diagnostics: Diagnostics, onCollect: () -> Unit) {
+internal fun AnchorScope.AboutSection(diagnostics: HealthCheck, onCollect: () -> Unit) {
     // Both start open here: showing them is what this screen is for.
     var diagnosticsOpen by remember { mutableStateOf(true) }
     var creditsOpen by remember { mutableStateOf(true) }

@@ -28,7 +28,7 @@ import android.provider.Settings
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import io.github.victoresidoro.anygest.R
-import io.github.victoresidoro.anygest.diagnostics.DiagnosticsCollector
+import io.github.victoresidoro.anygest.diagnostics.HealthCheck
 import io.github.victoresidoro.anygest.service.AnyGestAccessibilityService
 import io.github.victoresidoro.anygest.service.GesturePower
 import io.github.victoresidoro.anygest.ui.MainActivity
@@ -67,7 +67,7 @@ class GestureTileService : TileService() {
             render(GesturePower.toggleByUser(this))
             return
         }
-        val target = if (DiagnosticsCollector.isAccessibilityServiceEnabled(this)) {
+        val target = if (HealthCheck.isServiceListed(this)) {
             Intent(this, MainActivity::class.java)
         } else {
             accessibilityIntent(this)
@@ -76,7 +76,7 @@ class GestureTileService : TileService() {
     }
 
     private fun refresh() = render(
-        DiagnosticsCollector.isAccessibilityServiceEnabled(this) || GesturePower.starting(),
+        HealthCheck.isServiceListed(this) || GesturePower.starting(),
     )
 
     private fun render(running: Boolean) {

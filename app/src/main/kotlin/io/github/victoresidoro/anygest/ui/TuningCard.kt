@@ -131,9 +131,6 @@ internal fun TuningSettings(configuration: GestureConfiguration, change: ConfigC
         },
     ) { chosen -> change { it.copy(edgeAnimation = chosen) } }
 
-    SwitchLine(stringResource(R.string.label_landscape_confirm), configuration.landscapeConfirmEnabled) { on ->
-        change { it.copy(landscapeConfirmEnabled = on) }
-    }
     SwitchLine(stringResource(R.string.label_left_edge_back), configuration.leftEdgeBackEnabled) { on ->
         change { it.copy(leftEdgeBackEnabled = on) }
     }

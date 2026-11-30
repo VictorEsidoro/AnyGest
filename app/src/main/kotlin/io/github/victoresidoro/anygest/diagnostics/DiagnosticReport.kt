@@ -26,19 +26,19 @@ package io.github.victoresidoro.anygest.diagnostics
  */
 internal object DiagnosticReport {
 
-    fun format(diagnostics: Diagnostics): String = buildString {
-        appendLine("### AnyGest ${diagnostics.appVersionName}")
-        appendLine("- Device: ${diagnostics.manufacturer} ${diagnostics.model}")
-        appendLine("- Android: ${diagnostics.androidRelease} (API ${diagnostics.sdkInt})")
-        appendLine("- HyperOS / MIUI: ${diagnostics.hyperOsVersion ?: diagnostics.miuiVersion ?: "none"}")
-        appendLine("- Navigation: ${diagnostics.navigationMode.name} (${diagnostics.navigationIntegrationId}, available: ${diagnostics.navigationIntegrationAvailable})")
-        appendLine("- Accessibility service: enabled ${diagnostics.accessibilityServiceEnabled}, running ${diagnostics.accessibilityServiceRunning}")
+    fun format(diagnostics: HealthCheck): String = buildString {
+        appendLine("### AnyGest ${diagnostics.appVersion}")
+        appendLine("- Device: ${diagnostics.maker} ${diagnostics.device}")
+        appendLine("- Android: ${diagnostics.androidVersion} (API ${diagnostics.apiLevel})")
+        appendLine("- HyperOS / MIUI: ${diagnostics.hyperOs ?: diagnostics.miui ?: "none"}")
+        appendLine("- Navigation: ${diagnostics.navMode.name} (${diagnostics.romFamily}, available: ${diagnostics.onXiaomi})")
+        appendLine("- Accessibility service: enabled ${diagnostics.serviceListed}, running ${diagnostics.serviceRunning}")
         appendLine("- ADB mode: ${diagnostics.adbMode}")
         appendLine("- Home launcher: ${diagnostics.homeLauncher} (candidates: ${diagnostics.homeCandidates})")
         appendLine("- Strips: ${diagnostics.strips}")
-        section("Last global action failure", diagnostics.lastGlobalActionFailure)
-        section("Last app switch failure", diagnostics.lastAppSwitchFailure)
-        section("Last recorded failure", diagnostics.lastRecordedFailure)
+        section("Last global action failure", diagnostics.lastActionRefusal)
+        section("Last app switch failure", diagnostics.lastSwitchProblem)
+        section("Last recorded failure", diagnostics.lastCrash)
         section("Pause notes", diagnostics.pauseNotes)
         section("System snapshot", diagnostics.systemSnapshot)
         section("Trace (oldest first)", diagnostics.trace)

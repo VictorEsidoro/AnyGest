@@ -48,8 +48,6 @@ data class GestureConfiguration(
     val hapticStrength: HapticStrength = HapticStrength.Normal,
     /** A second, firmer click when a gesture fires. Read only while [hapticFeedbackEnabled] is on. */
     val hapticConfirmEnabled: Boolean = false,
-    /** HyperOS asks for a second swipe at the bottom of a landscape app; AnyGest does the same. */
-    val landscapeConfirmEnabled: Boolean = true,
     /** The shape drawn under the finger while swiping. Visual only. */
     val edgeAnimation: EdgeAnimation = EdgeAnimation.Off,
     /** Share of the screen height the side strips cover; the rest stays with the app. */
@@ -95,7 +93,6 @@ data class GestureConfiguration(
      */
     fun withGestureSettingsOf(source: GestureConfiguration): GestureConfiguration = copy(
         edgeWidthDp = source.edgeWidthDp,
-        landscapeConfirmEnabled = source.landscapeConfirmEnabled,
         edgeAnimation = source.edgeAnimation,
         sideLengthPercent = source.sideLengthPercent,
         sidePosition = source.sidePosition,

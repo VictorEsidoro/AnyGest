@@ -37,7 +37,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import io.github.victoresidoro.anygest.diagnostics.DiagnosticsCollector
+import io.github.victoresidoro.anygest.diagnostics.HealthCheck
 import io.github.victoresidoro.anygest.gesture.GestureConfiguration
 import io.github.victoresidoro.anygest.navigation.SystemNavigation
 import io.github.victoresidoro.anygest.service.AnyGestAccessibilityService
@@ -72,7 +72,7 @@ private fun AnyGestApp(settings: GestureSettingsRepository, modifier: Modifier) 
     val scope = rememberCoroutineScope()
     val configuration by settings.configuration.collectAsState(initial = GestureConfiguration())
     val onXiaomiRom = remember { SystemNavigation.onXiaomiRom() }
-    var diagnostics by remember { mutableStateOf(DiagnosticsCollector.collect(context)) }
+    var diagnostics by remember { mutableStateOf(HealthCheck.gather(context)) }
 
     // Goes up on every resume and confirmation. The checklist reads state that changes in other
     // apps (Settings), which never recomposes this screen on its own.
@@ -101,7 +101,7 @@ private fun AnyGestApp(settings: GestureSettingsRepository, modifier: Modifier) 
     BackHandler(enabled = section != null, onBack = ::leaveSection)
     BackHandler(enabled = section == null && query.isNotEmpty()) { query = "" }
 
-    LaunchedEffect(section) { if (section == Section.ABOUT) diagnostics = DiagnosticsCollector.collect(context) }
+    LaunchedEffect(section) { if (section == Section.ABOUT) diagnostics = HealthCheck.gather(context) }
 
     if (section == null) {
         HomeScreen(
@@ -139,7 +139,7 @@ private fun AnyGestApp(settings: GestureSettingsRepository, modifier: Modifier) 
             Section.BAR -> BarSection(env)
             Section.APP -> AppSection(env)
             Section.ADB -> AdbSection(env)
-            Section.ABOUT -> AboutSection(diagnostics) { diagnostics = DiagnosticsCollector.collect(context) }
+            Section.ABOUT -> AboutSection(diagnostics) { diagnostics = HealthCheck.gather(context) }
         }
     }
 }

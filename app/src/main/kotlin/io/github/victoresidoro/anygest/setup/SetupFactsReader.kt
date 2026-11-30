@@ -26,7 +26,7 @@ import androidx.core.content.edit
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import io.github.victoresidoro.anygest.diagnostics.DiagnosticsCollector
+import io.github.victoresidoro.anygest.diagnostics.HealthCheck
 import io.github.victoresidoro.anygest.gesture.GestureConfiguration
 import io.github.victoresidoro.anygest.navigation.SystemNavigation
 
@@ -169,7 +169,7 @@ internal object SetupFactsReader {
 
     fun read(context: Context, configuration: GestureConfiguration): SetupFacts {
         val store = SetupStore(context)
-        val accessibilityEnabled = DiagnosticsCollector.isAccessibilityServiceEnabled(context)
+        val accessibilityEnabled = HealthCheck.isServiceListed(context)
         // A service that switched on proves restricted settings were allowed, and keeps that
         // step green after HyperOS later stops the service.
         if (accessibilityEnabled) store.confirm(SetupStep.RESTRICTED_SETTINGS)

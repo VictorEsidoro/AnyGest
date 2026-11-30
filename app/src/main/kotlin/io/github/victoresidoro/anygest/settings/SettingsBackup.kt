@@ -59,7 +59,6 @@ object SettingsBackup {
         properties["haptic_feedback_enabled"] = configuration.hapticFeedbackEnabled.toString()
         properties["haptic_strength"] = configuration.hapticStrength.name
         properties["haptic_confirm_enabled"] = configuration.hapticConfirmEnabled.toString()
-        properties["landscape_confirm_enabled"] = configuration.landscapeConfirmEnabled.toString()
         properties["edge_animation"] = configuration.edgeAnimation.name
         properties["side_length_percent"] = configuration.sideLengthPercent.toString()
         properties["side_position"] = configuration.sidePosition.name
@@ -136,7 +135,6 @@ object SettingsBackup {
             c.copy(hapticStrength = v)
         }
         read("haptic_confirm_enabled", boolean) { c, v -> c.copy(hapticConfirmEnabled = v) }
-        read("landscape_confirm_enabled", boolean) { c, v -> c.copy(landscapeConfirmEnabled = v) }
         read("edge_animation", { raw -> EdgeAnimation.entries.firstOrNull { it.name == raw } }) { c, v ->
             c.copy(edgeAnimation = v)
         }

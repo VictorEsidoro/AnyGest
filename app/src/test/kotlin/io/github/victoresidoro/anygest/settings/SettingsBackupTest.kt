@@ -45,7 +45,6 @@ class SettingsBackupTest {
             hapticFeedbackEnabled = false,
             hapticStrength = HapticStrength.Strong,
             hapticConfirmEnabled = true,
-            landscapeConfirmEnabled = false,
             edgeAnimation = EdgeAnimation.Lens,
             sideLengthPercent = 60,
             sidePosition = SidePosition.Bottom,
