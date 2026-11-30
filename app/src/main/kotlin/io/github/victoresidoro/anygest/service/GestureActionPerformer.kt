@@ -25,6 +25,7 @@ import io.github.victoresidoro.anygest.R
 import io.github.victoresidoro.anygest.diagnostics.Trace
 import io.github.victoresidoro.anygest.gesture.GestureAction
 import io.github.victoresidoro.anygest.gesture.RecentsMode
+import io.github.victoresidoro.anygest.picker.AppCardsActivity
 import io.github.victoresidoro.anygest.picker.AppPickerActivity
 
 /**
@@ -62,8 +63,13 @@ class GestureActionPerformer(
     /** AnyGest's own list when chosen, falling back to the system's Recents if it cannot open. */
     private fun recents(): Boolean {
         val mode = recentsMode()
-        if (mode == RecentsMode.Picker) {
-            if (AppPickerActivity.open(service)) return true
+        val ownList = when (mode) {
+            RecentsMode.Picker -> AppPickerActivity::open
+            RecentsMode.Cards -> AppCardsActivity::open
+            else -> null
+        }
+        if (ownList != null) {
+            if (ownList(service)) return true
             fail(GestureAction.Recents, "the app list could not open, system Recents used")
         }
         val done = global(GestureAction.Recents, AccessibilityService.GLOBAL_ACTION_RECENTS)

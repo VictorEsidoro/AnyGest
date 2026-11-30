@@ -388,4 +388,6 @@
     <string name="picker_title">Recent apps</string>
     <string name="picker_empty">No recent apps yet. The list fills in as you open apps.</string>
     <string name="picker_no_usage_access">The list needs usage access, which tells AnyGest which apps you opened. Grant it, then open the list again.</string>
+    <string name="recents_mode_cards">AnyGest cards</string>
+    <string name="recents_mode_cards_note">The same recent apps as cards in a carousel, the newest on the right. Each card is drawn from the app\'s icon: its colour, its logo large in the middle and its name, so no screenshot is ever taken. Tap a card to open the app; swipe it up to take it off the list until you use the app again (Android lets no app close another). Needs usage access.</string>
 </resources>

@@ -97,6 +97,7 @@ internal fun RecentsCard(configuration: GestureConfiguration, change: ConfigChan
                 RecentsMode.System -> R.string.recents_mode_system
                 RecentsMode.SystemQuickExit -> R.string.recents_mode_quick_exit
                 RecentsMode.Picker -> R.string.recents_mode_picker
+                RecentsMode.Cards -> R.string.recents_mode_cards
             }
         },
     ) { chosen -> change { it.copy(recentsMode = chosen) } }
@@ -114,6 +115,10 @@ internal fun RecentsCard(configuration: GestureConfiguration, change: ConfigChan
         }
         RecentsMode.Picker -> {
             Note(stringResource(R.string.recents_mode_picker_note))
+            UsageAccessRow()
+        }
+        RecentsMode.Cards -> {
+            Note(stringResource(R.string.recents_mode_cards_note))
             UsageAccessRow()
         }
     }

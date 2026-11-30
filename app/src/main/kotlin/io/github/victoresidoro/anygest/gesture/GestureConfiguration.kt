@@ -139,9 +139,10 @@ data class PlatformDefaults(
 /**
  * What the Recents gesture opens: the system's Recents, the system's Recents with the animation
  * scales lowered while it is open (ADB mode, for a third-party launcher as Home), or AnyGest's
- * own list of recent apps, which opens the picked app directly.
+ * own list of recent apps (as icons, or as cards drawn from each app's icon), which opens the
+ * picked app directly.
  */
-enum class RecentsMode { System, SystemQuickExit, Picker }
+enum class RecentsMode { System, SystemQuickExit, Picker, Cards }
 
 /** How firm the gesture click is; [Normal] is the system's own. */
 enum class HapticStrength { Light, Normal, Strong }

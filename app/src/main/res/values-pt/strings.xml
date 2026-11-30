@@ -381,4 +381,6 @@
     <string name="picker_title">Apps recentes</string>
     <string name="picker_empty">Nenhum app recente ainda. A lista se forma conforme você abre apps.</string>
     <string name="picker_no_usage_access">A lista precisa do acesso de uso, que diz ao AnyGest quais apps você abriu. Conceda e abra a lista de novo.</string>
+    <string name="recents_mode_cards">Cartões do AnyGest</string>
+    <string name="recents_mode_cards_note">Os mesmos apps recentes em cartões num carrossel, o mais novo à direita. Cada cartão é feito a partir do ícone do app: a cor dele, o logo grande no centro e o nome, sem tirar nenhum screenshot. Toque num cartão para abrir o app; deslize para cima para tirá-lo da lista até você usar o app de novo (o Android não deixa um app fechar outro). Precisa do acesso de uso.</string>
 </resources>

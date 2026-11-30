@@ -115,6 +115,15 @@
             android:launchMode="singleTask"
             android:taskAffinity="" />
 
+        <!-- The same list as cards in a carousel, over the app that was in front. -->
+        <activity
+            android:name=".picker.AppCardsActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:taskAffinity=""
+            android:theme="@style/Theme.AnyGest.Overlay" />
+
         <!-- exported so the system can bind it; the permission limits that to the system. -->
         <service
             android:name=".service.AnyGestAccessibilityService"

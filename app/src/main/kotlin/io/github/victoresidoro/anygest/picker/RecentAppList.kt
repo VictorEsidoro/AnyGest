@@ -44,18 +44,42 @@ internal object RecentAppList {
         val now = System.currentTimeMillis()
         val events = runCatching { usage.queryEvents(now - WINDOW_MS, now) }.getOrNull() ?: return null
         val tracker = RecentApps(context.packageName)
+        val lastResumed = HashMap<String, Long>()
         val event = UsageEvents.Event()
         while (events.hasNextEvent()) {
             events.getNextEvent(event)
             if (event.eventType == UsageEvents.Event.ACTIVITY_RESUMED) {
-                tracker.resumed(RecentApps.Resumed(event.packageName ?: continue, event.timeStamp))
+                val app = event.packageName ?: continue
+                tracker.resumed(RecentApps.Resumed(app, event.timeStamp))
+                lastResumed[app] = event.timeStamp
             }
         }
+        val dismissed = dismissedAt(context)
         // The launcher has a launcher entry of its own (its settings), but it is not an app to go back to.
         val home = defaultHome(context)
         val packageManager = context.packageManager
         return tracker.order { it != home && packageManager.getLaunchIntentForPackage(it) != null }.apps
+            // A card swiped away stays away until the app is opened again.
+            .filter { app -> (dismissed[app] ?: 0L) < (lastResumed[app] ?: Long.MAX_VALUE) }
     }
+
+    /** A card swiped away in the cards view. Only AnyGest's list forgets it: Android lets no app close another. */
+    fun dismiss(context: Context, packageName: String) {
+        preferences(context).edit().putLong(packageName, System.currentTimeMillis()).apply()
+    }
+
+    private fun dismissedAt(context: Context): Map<String, Long> {
+        val cutoff = System.currentTimeMillis() - WINDOW_MS
+        val saved = preferences(context)
+        val stale = saved.all.filter { (it.value as? Long ?: 0L) < cutoff }.keys
+        if (stale.isNotEmpty()) saved.edit().apply { stale.forEach(::remove) }.apply()
+        return saved.all.mapNotNull { (key, value) -> (value as? Long)?.let { key to it } }.toMap()
+    }
+
+    private fun preferences(context: Context) =
+        context.applicationContext.getSharedPreferences(DISMISSED_FILE, Context.MODE_PRIVATE)
+
+    private const val DISMISSED_FILE = "picker_dismissed"
 
     private fun defaultHome(context: Context): String? {
         val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
