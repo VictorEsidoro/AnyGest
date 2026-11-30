@@ -65,7 +65,7 @@ internal fun AnchorScope.GesturesSection(env: SectionEnv) {
     // Never folded: this is the one gesture that needs a permission before it works, and behind
     // a tap its switch goes unnoticed.
     Anchor("appswitch") { AppSwitchCard(config, env.change) }
-    Anchor("recents") {
+    Anchor("recentsgesture") {
         RecentsCard(config, env.change, adbMode = remember(env.revision) { SecureSettingsAccess.canWrite(context) })
     }
     // Never folded either: it depends on a setting outside the app (the default assistant),

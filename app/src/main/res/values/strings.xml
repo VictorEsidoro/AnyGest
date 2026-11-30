@@ -384,7 +384,7 @@
     <string name="label_recents_transition_scale">Transition animation while Recents is open</string>
     <string name="label_recents_window_scale">Window animation while Recents is open</string>
     <string name="value_scale">%1$s×</string>
-    <string name="search_kw_recents">recents recentes overview multitasking app list animation scale nova launcher stacked</string>
+    <string name="search_kw_recents_gesture">recents recentes overview multitasking app list animation scale nova launcher stacked</string>
     <string name="picker_title">Recent apps</string>
     <string name="picker_empty">No recent apps yet. The list fills in as you open apps.</string>
     <string name="picker_no_usage_access">The list needs usage access, which tells AnyGest which apps you opened. Grant it, then open the list again.</string>

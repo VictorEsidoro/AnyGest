@@ -56,7 +56,7 @@ internal fun searchTargets(navigationAvailable: Boolean): List<SearchTarget> = b
     add(SearchTarget("setup", null, "setup", R.string.setup_title, R.string.search_kw_setup))
     add(SearchTarget("cheatsheet", Section.GESTURES, "cheatsheet", R.string.gestures_title, R.string.search_kw_cheatsheet))
     add(SearchTarget("appswitch", Section.GESTURES, "appswitch", R.string.section_app_switch, R.string.search_kw_appswitch))
-    add(SearchTarget("recents", Section.GESTURES, "recents", R.string.section_recents, R.string.search_kw_recents))
+    add(SearchTarget("recentsgesture", Section.GESTURES, "recentsgesture", R.string.section_recents, R.string.search_kw_recents_gesture))
     add(SearchTarget("circle", Section.GESTURES, "circle", R.string.section_circle_to_search, R.string.search_kw_circle))
     add(SearchTarget("pause", Section.GESTURES, "pause", R.string.pause_card_title, R.string.search_kw_pause))
     add(SearchTarget("shortcut", Section.GESTURES, "pause", R.string.pause_shortcut_title, R.string.search_kw_shortcut))
