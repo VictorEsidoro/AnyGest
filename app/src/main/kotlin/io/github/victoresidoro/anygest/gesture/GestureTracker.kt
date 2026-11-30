@@ -139,7 +139,7 @@ class GestureTracker(
         val longPress = current.longPress && (!beyondSlop(down, sample) || creeping(down, sample, true))
         if (sample.timestampMs - down.timestampMs > configuration.maximumArmDurationMs) {
             phase = Phase.Idle
-            return TrackerAction.Passed(RejectionReason.TOO_SLOW_TO_ARM)
+            return TrackerAction.Passed(MissReason.LATE)
         }
         phase = Phase.Pressing(down, longPress)
         if (creeping(down, sample, longPress)) return TrackerAction.None
@@ -240,17 +240,17 @@ class GestureTracker(
         return abs(sample.xPx - center) <= handleHalfPx
     }
 
-    private fun rejection(down: TouchSample?, sample: TouchSample): RejectionReason {
-        if (down == null) return RejectionReason.NO_MOVEMENT
+    private fun rejection(down: TouchSample?, sample: TouchSample): MissReason {
+        if (down == null) return MissReason.STILL
         val inward = travel(down, sample)
         val sideways = abs(along(down, sample))
         return when {
-            inward == 0f && sideways == 0f -> RejectionReason.NO_MOVEMENT
-            inward < 0f -> RejectionReason.WRONG_DIRECTION
-            inward < swipePx -> RejectionReason.INSUFFICIENT_MOVEMENT
-            sideways > inward * cone -> RejectionReason.OFF_AXIS
-            sample.timestampMs - down.timestampMs > configuration.maximumArmDurationMs -> RejectionReason.TOO_SLOW_TO_ARM
-            else -> RejectionReason.INSUFFICIENT_MOVEMENT
+            inward == 0f && sideways == 0f -> MissReason.STILL
+            inward < 0f -> MissReason.BACKWARDS
+            inward < swipePx -> MissReason.SHORT
+            sideways > inward * cone -> MissReason.SLANTED
+            sample.timestampMs - down.timestampMs > configuration.maximumArmDurationMs -> MissReason.LATE
+            else -> MissReason.SHORT
         }
     }
 

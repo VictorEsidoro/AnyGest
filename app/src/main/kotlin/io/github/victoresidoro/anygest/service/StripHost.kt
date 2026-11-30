@@ -44,7 +44,7 @@ internal class StripHost(
 
     private var configuration: GestureConfiguration? = null
     private var installedFor: GestureConfiguration? = null
-    private var installedGeometry: ScreenGeometry? = null
+    private var installedGeometry: DisplayFrame? = null
     private var deferrals = 0
     private var failures = 0
     private val resetTokens = ResetTokenWatch()
@@ -76,7 +76,7 @@ internal class StripHost(
 
     /** The display changed (a rotation, a fold): strips keep their pixel size, so they are measured again. */
     fun displayChanged() {
-        if (ScreenGeometry.current(context, windowManager) == installedGeometry) return
+        if (DisplayFrame.read(context, windowManager) == installedGeometry) return
         install()
         // A change usually comes in steps, the bar inset last.
         startSettle()
@@ -104,7 +104,7 @@ internal class StripHost(
     }
 
     private fun settleOnce() {
-        val read = ScreenGeometry.current(context, windowManager)
+        val read = DisplayFrame.read(context, windowManager)
         val installed = installedGeometry
         if (installed != null && read != installed) {
             installed.describeChangeTo(read)?.let {
@@ -118,7 +118,7 @@ internal class StripHost(
     private fun install() {
         val wanted = configuration ?: return
         handler.removeCallbacks(installAgain)
-        val geometry = ScreenGeometry.current(context, windowManager)
+        val geometry = DisplayFrame.read(context, windowManager)
         if (installedFor == wanted && installedGeometry == geometry && strips.intact()) return
         if (strips.streamHeld() && deferrals < MAX_DEFERRALS) {
             deferrals++

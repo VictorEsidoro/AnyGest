@@ -52,7 +52,7 @@ internal class EdgeIndicatorOverlay(
     context: Context,
     windowManager: WindowManager,
     private val edge: ScreenEdge,
-    private val geometry: ScreenGeometry,
+    private val geometry: DisplayFrame,
     style: EdgeAnimation,
 ) {
 
@@ -66,7 +66,7 @@ internal class EdgeIndicatorOverlay(
         view,
         "$edge indicator",
         if (edge == ScreenEdge.BOTTOM) WindowManager.LayoutParams.MATCH_PARENT else depthPx,
-        if (edge == ScreenEdge.BOTTOM) depthPx else geometry.heightPx,
+        if (edge == ScreenEdge.BOTTOM) depthPx else geometry.screenHeight,
         when (edge) {
             ScreenEdge.BOTTOM -> Gravity.BOTTOM or Gravity.START
             ScreenEdge.LEFT -> Gravity.TOP or Gravity.START
@@ -121,9 +121,9 @@ internal class EdgeIndicatorOverlay(
     /** How far up the shape stands for a finger at [x],[y], from its distance to the edge. */
     private fun risePx(x: Float, y: Float): Float {
         val distancePx = when (edge) {
-            ScreenEdge.BOTTOM -> geometry.heightPx - y
+            ScreenEdge.BOTTOM -> geometry.screenHeight - y
             ScreenEdge.LEFT -> x
-            ScreenEdge.RIGHT -> geometry.widthPx - x
+            ScreenEdge.RIGHT -> geometry.screenWidth - x
         }
         return EdgeIndicator.riseDp(distancePx / geometry.density) * geometry.density
     }

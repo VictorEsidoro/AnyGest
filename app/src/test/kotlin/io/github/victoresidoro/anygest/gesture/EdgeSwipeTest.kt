@@ -22,11 +22,11 @@ import io.github.victoresidoro.anygest.gesture.GestureAction.Home
 import io.github.victoresidoro.anygest.gesture.GestureAction.NextApp
 import io.github.victoresidoro.anygest.gesture.GestureAction.PreviousApp
 import io.github.victoresidoro.anygest.gesture.GestureAction.Recents
-import io.github.victoresidoro.anygest.gesture.RejectionReason.INSUFFICIENT_MOVEMENT
-import io.github.victoresidoro.anygest.gesture.RejectionReason.NO_MOVEMENT
-import io.github.victoresidoro.anygest.gesture.RejectionReason.OFF_AXIS
-import io.github.victoresidoro.anygest.gesture.RejectionReason.TOO_SLOW_TO_ARM
-import io.github.victoresidoro.anygest.gesture.RejectionReason.WRONG_DIRECTION
+import io.github.victoresidoro.anygest.gesture.MissReason.SHORT
+import io.github.victoresidoro.anygest.gesture.MissReason.STILL
+import io.github.victoresidoro.anygest.gesture.MissReason.SLANTED
+import io.github.victoresidoro.anygest.gesture.MissReason.LATE
+import io.github.victoresidoro.anygest.gesture.MissReason.BACKWARDS
 import io.github.victoresidoro.anygest.gesture.ScreenEdge.BOTTOM
 import io.github.victoresidoro.anygest.gesture.ScreenEdge.LEFT
 import io.github.victoresidoro.anygest.gesture.ScreenEdge.RIGHT
@@ -60,7 +60,7 @@ class EdgeSwipeTest {
 
     private val armedNoHold = TrackerAction.Committed(scheduleHoldMs = null)
     private val armedForRecents = TrackerAction.Committed(scheduleHoldMs = 100L)
-    private fun unused(reason: RejectionReason) = TrackerAction.Passed(reason)
+    private fun unused(reason: MissReason) = TrackerAction.Passed(reason)
     private fun switching() = GestureConfiguration(appSwitchEnabled = true)
 
     // Back on the side edges
@@ -211,7 +211,7 @@ class EdgeSwipeTest {
     fun `a tap is unused with no movement`() {
         val f = Finger(BOTTOM)
         f.down(540f, 2394f)
-        assertEquals(unused(NO_MOVEMENT), f.up(540f, 2394f, 50L))
+        assertEquals(unused(STILL), f.up(540f, 2394f, 50L))
     }
 
     @Test
@@ -219,7 +219,7 @@ class EdgeSwipeTest {
         val f = Finger(LEFT)
         f.down(4f, 1000f)
         assertEquals(None, f.move(34f, 1000f, 40L))
-        assertEquals(unused(INSUFFICIENT_MOVEMENT), f.up(34f, 1000f, 60L))
+        assertEquals(unused(SHORT), f.up(34f, 1000f, 60L))
     }
 
     @Test
@@ -227,11 +227,11 @@ class EdgeSwipeTest {
         val side = Finger(LEFT)
         side.down(60f, 1000f)
         side.move(10f, 1000f, 40L)
-        assertEquals(unused(WRONG_DIRECTION), side.up(10f, 1000f, 60L))
+        assertEquals(unused(BACKWARDS), side.up(10f, 1000f, 60L))
 
         val bottom = Finger(BOTTOM)
         bottom.down(540f, 2300f)
-        assertEquals(unused(WRONG_DIRECTION), bottom.up(540f, 2350f, 60L))
+        assertEquals(unused(BACKWARDS), bottom.up(540f, 2350f, 60L))
     }
 
     @Test
@@ -240,7 +240,7 @@ class EdgeSwipeTest {
         val outside = Finger(LEFT)
         outside.down(4f, 1000f)
         assertEquals(None, outside.move(104f, 1150f, 50L))
-        assertEquals(unused(OFF_AXIS), outside.up(104f, 1150f, 70L))
+        assertEquals(unused(SLANTED), outside.up(104f, 1150f, 70L))
 
         val inside = Finger(LEFT)
         inside.down(4f, 1000f)
@@ -251,23 +251,23 @@ class EdgeSwipeTest {
     fun `a touch that takes too long to arm is dropped`() {
         val f = Finger(LEFT)
         f.down(4f, 1000f)
-        assertEquals(unused(TOO_SLOW_TO_ARM), f.move(20f, 1000f, 1_200L))
+        assertEquals(unused(LATE), f.move(20f, 1000f, 1_200L))
         assertEquals(None, f.move(254f, 1000f, 1_300L))
-        assertEquals(unused(TOO_SLOW_TO_ARM), f.up(254f, 1000f, 1_400L))
+        assertEquals(unused(LATE), f.up(254f, 1000f, 1_400L))
     }
 
     @Test
     fun `a move along a side edge alone is too short`() {
         val f = Finger(LEFT)
         f.down(4f, 1000f)
-        assertEquals(unused(INSUFFICIENT_MOVEMENT), f.up(4f, 1100f, 60L))
+        assertEquals(unused(SHORT), f.up(4f, 1100f, 60L))
     }
 
     @Test
     fun `events with no DOWN before them do nothing`() {
         val f = Finger(LEFT)
         assertEquals(None, f.move(124f, 1000f, 50L))
-        assertEquals(unused(NO_MOVEMENT), f.up(124f, 1000f, 60L))
+        assertEquals(unused(STILL), f.up(124f, 1000f, 60L))
     }
 
     @Test
@@ -276,7 +276,7 @@ class EdgeSwipeTest {
         f.down(4f, 1000f)
         f.move(124f, 1000f, 50L)
         assertEquals(f.fired(Back), f.up(124f, 1000f, 70L))
-        assertEquals(unused(INSUFFICIENT_MOVEMENT), f.up(124f, 1000f, 80L))
+        assertEquals(unused(SHORT), f.up(124f, 1000f, 80L))
     }
 
     // Distances
@@ -324,15 +324,15 @@ class EdgeSwipeTest {
 
         val slow = Finger(LEFT)
         slow.down(2f, 1000f)
-        assertEquals(unused(TOO_SLOW_TO_ARM), slow.up(302f, 1000f, 4_000L))
+        assertEquals(unused(LATE), slow.up(302f, 1000f, 4_000L))
 
         val short = Finger(LEFT)
         short.down(2f, 1000f)
-        assertEquals(unused(INSUFFICIENT_MOVEMENT), short.up(22f, 1000f, 60L))
+        assertEquals(unused(SHORT), short.up(22f, 1000f, 60L))
 
         val backwards = Finger(RIGHT)
         backwards.down(1072f, 1000f)
-        assertEquals(unused(WRONG_DIRECTION), backwards.up(1079f, 1000f, 60L))
+        assertEquals(unused(BACKWARDS), backwards.up(1079f, 1000f, 60L))
     }
 
     // Switching apps along the bottom edge
@@ -372,7 +372,7 @@ class EdgeSwipeTest {
         val f = Finger(BOTTOM, switching())
         f.down(300f, 2394f)
         assertEquals(None, f.move(320f, 2394f, 40L))
-        assertEquals(unused(INSUFFICIENT_MOVEMENT), f.up(320f, 2394f, 60L))
+        assertEquals(unused(SHORT), f.up(320f, 2394f, 60L))
     }
 
     @Test
@@ -408,6 +408,6 @@ class EdgeSwipeTest {
         val f = Finger(BOTTOM)
         f.down(300f, 2394f)
         assertEquals(None, f.move(500f, 2394f, 50L))
-        assertEquals(unused(INSUFFICIENT_MOVEMENT), f.up(500f, 2394f, 70L))
+        assertEquals(unused(SHORT), f.up(500f, 2394f, 70L))
     }
 }

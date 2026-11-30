@@ -40,7 +40,7 @@ import kotlin.math.ceil
 internal class ConfirmPillOverlay(
     private val context: Context,
     windowManager: WindowManager,
-    geometry: ScreenGeometry,
+    geometry: DisplayFrame,
 ) {
 
     private val view = PillView(context, geometry.density)

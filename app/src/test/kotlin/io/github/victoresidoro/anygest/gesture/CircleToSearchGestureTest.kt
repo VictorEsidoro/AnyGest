@@ -89,7 +89,7 @@ class CircleToSearchGestureTest {
         val t = tracker()
         t.onDown(sample(540f, 2395f, 0L))
         assertEquals(
-            TrackerAction.Passed(RejectionReason.NO_MOVEMENT),
+            TrackerAction.Passed(MissReason.STILL),
             t.onUp(sample(540f, 2395f, 80L)),
         )
         // A timer that was not cancelled in time must not fire on the finished touch.
@@ -177,7 +177,7 @@ class CircleToSearchGestureTest {
         assertEquals(TrackerAction.None, t.onDown(sample(900f, 2395f, 0L)))
         assertEquals(TrackerAction.None, t.onLongPressElapsed())
         assertEquals(
-            TrackerAction.Passed(RejectionReason.NO_MOVEMENT),
+            TrackerAction.Passed(MissReason.STILL),
             t.onUp(sample(900f, 2395f, 700L)),
         )
     }

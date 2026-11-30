@@ -33,18 +33,18 @@ internal data class StripSize(val widthPx: Int, val heightPx: Int) {
         fun of(
             edge: ScreenEdge,
             configuration: GestureConfiguration,
-            geometry: ScreenGeometry,
-            layout: OverlayLayout = OverlayLayout(),
+            geometry: DisplayFrame,
+            layout: BottomSpan = BottomSpan(),
         ): StripSize {
             val thickness = (configuration.edgeWidthDp * geometry.density).toInt().coerceAtLeast(1)
-            val sideLength = (geometry.heightPx * configuration.sideLengthPercent / 100).coerceAtLeast(1)
+            val sideLength = (geometry.screenHeight * configuration.sideLengthPercent / 100).coerceAtLeast(1)
             return when (edge) {
-                ScreenEdge.LEFT -> StripSize(thickness + geometry.navLeftPx, sideLength)
-                ScreenEdge.RIGHT -> StripSize(thickness + geometry.navRightPx, sideLength)
+                ScreenEdge.LEFT -> StripSize(thickness + geometry.barLeft, sideLength)
+                ScreenEdge.RIGHT -> StripSize(thickness + geometry.barRight, sideLength)
                 ScreenEdge.BOTTOM -> StripSize(
-                    (geometry.widthPx * layout.bottomLengthPercent / 100).coerceAtLeast(1),
+                    (geometry.screenWidth * layout.coveredPercent / 100).coerceAtLeast(1),
                     // Never under the system's own gesture zone (about 52 dp), even when the inset reads 0.
-                    maxOf(thickness + geometry.navBottomPx, (MIN_BOTTOM_DP * geometry.density).toInt()),
+                    maxOf(thickness + geometry.barBottom, (MIN_BOTTOM_DP * geometry.density).toInt()),
                 )
             }
         }

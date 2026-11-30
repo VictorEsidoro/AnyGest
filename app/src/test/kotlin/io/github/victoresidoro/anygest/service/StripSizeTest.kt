@@ -25,7 +25,7 @@ import org.junit.Test
 class StripSizeTest {
 
     /** 1200 x 2600 at density 3, with a 60 px bar at the bottom only. */
-    private val portrait = ScreenGeometry(1200, 2600, 3f, navLeftPx = 0, navRightPx = 0, navBottomPx = 60)
+    private val portrait = DisplayFrame(1200, 2600, 3f, barLeft = 0, barRight = 0, barBottom = 60)
 
     @Test
     fun `side strips are the edge width thick and the set share of the height long`() {
@@ -45,13 +45,13 @@ class StripSizeTest {
 
     @Test
     fun `the bottom strip keeps the system zone height when the bar inset reads zero`() {
-        val noInset = ScreenGeometry(1200, 2600, 3f, navLeftPx = 0, navRightPx = 0, navBottomPx = 0)
+        val noInset = DisplayFrame(1200, 2600, 3f, barLeft = 0, barRight = 0, barBottom = 0)
         assertEquals(StripSize(1080, 156), StripSize.of(ScreenEdge.BOTTOM, GestureConfiguration(), noInset))
     }
 
     @Test
     fun `a side bar in landscape widens only the strip on its edge`() {
-        val landscape = ScreenGeometry(2600, 1200, 3f, navLeftPx = 0, navRightPx = 90, navBottomPx = 0)
+        val landscape = DisplayFrame(2600, 1200, 3f, barLeft = 0, barRight = 90, barBottom = 0)
         val config = GestureConfiguration(sideLengthPercent = 50)
         assertEquals(StripSize(60, 600), StripSize.of(ScreenEdge.LEFT, config, landscape))
         assertEquals(StripSize(150, 600), StripSize.of(ScreenEdge.RIGHT, config, landscape))

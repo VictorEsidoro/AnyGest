@@ -27,7 +27,7 @@ package io.github.victoresidoro.anygest.service
 internal class GeometrySettle(private val delaysMs: LongArray = longArrayOf(300L, 700L, 1_500L)) {
 
     private var step = 0
-    private var previous: ScreenGeometry? = null
+    private var previous: DisplayFrame? = null
 
     /** Starts a series and says how long to wait before its first read. */
     fun begin(): Long {
@@ -37,7 +37,7 @@ internal class GeometrySettle(private val delaysMs: LongArray = longArrayOf(300L
     }
 
     /** Takes one read; returns the wait before the next one, or null when the series is over. */
-    fun next(read: ScreenGeometry): Long? {
+    fun next(read: DisplayFrame): Long? {
         val agrees = read == previous
         previous = read
         step++
@@ -46,13 +46,13 @@ internal class GeometrySettle(private val delaysMs: LongArray = longArrayOf(300L
 }
 
 /** What differs between two geometries, in words for the notes; null when nothing does. */
-internal fun ScreenGeometry.describeChangeTo(new: ScreenGeometry): String? {
+internal fun DisplayFrame.describeChangeTo(new: DisplayFrame): String? {
     val changes = buildList {
-        if (widthPx != new.widthPx) add("width $widthPx->${new.widthPx}")
-        if (heightPx != new.heightPx) add("height $heightPx->${new.heightPx}")
-        if (navLeftPx != new.navLeftPx) add("left inset $navLeftPx->${new.navLeftPx}")
-        if (navRightPx != new.navRightPx) add("right inset $navRightPx->${new.navRightPx}")
-        if (navBottomPx != new.navBottomPx) add("bottom inset $navBottomPx->${new.navBottomPx}")
+        if (screenWidth != new.screenWidth) add("width $screenWidth->${new.screenWidth}")
+        if (screenHeight != new.screenHeight) add("height $screenHeight->${new.screenHeight}")
+        if (barLeft != new.barLeft) add("left inset $barLeft->${new.barLeft}")
+        if (barRight != new.barRight) add("right inset $barRight->${new.barRight}")
+        if (barBottom != new.barBottom) add("bottom inset $barBottom->${new.barBottom}")
     }
     return changes.takeIf { it.isNotEmpty() }?.joinToString(", ", postfix = " px")
 }

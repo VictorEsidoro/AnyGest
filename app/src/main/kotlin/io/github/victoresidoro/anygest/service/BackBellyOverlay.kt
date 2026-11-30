@@ -42,7 +42,7 @@ internal class BackBellyOverlay(
     context: Context,
     windowManager: WindowManager,
     private val edge: ScreenEdge,
-    private val geometry: ScreenGeometry,
+    private val geometry: DisplayFrame,
 ) {
 
     private val view = BellyView(context, edge, geometry.density)
@@ -52,7 +52,7 @@ internal class BackBellyOverlay(
         view,
         "$edge belly",
         ceil(BackBelly.WIDTH_DP * geometry.density).toInt(),
-        geometry.heightPx,
+        geometry.screenHeight,
         Gravity.TOP or if (edge == ScreenEdge.LEFT) Gravity.START else Gravity.END,
     )
 

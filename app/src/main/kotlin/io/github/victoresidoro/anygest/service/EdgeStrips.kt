@@ -61,7 +61,7 @@ internal class EdgeStrips(
     private val replayer: TouchReplayer,
     private val onGestureAction: (GestureAction, ScreenEdge) -> Unit,
     private val onBroken: (String) -> Unit,
-    private val layout: OverlayLayout = OverlayLayout(),
+    private val layout: BottomSpan = BottomSpan(),
 ) : StripTouchView.Listener {
 
     private class Strip(val view: StripTouchView, val params: WindowManager.LayoutParams)
@@ -102,7 +102,7 @@ internal class EdgeStrips(
         private set
 
     /** Returns how many strips the window manager accepted. */
-    fun install(configuration: GestureConfiguration, geometry: ScreenGeometry): Int {
+    fun install(configuration: GestureConfiguration, geometry: DisplayFrame): Int {
         remove()
         tokenRefusals = 0
         otherRefusals = 0
@@ -189,7 +189,7 @@ internal class EdgeStrips(
         return "$sizes (installed ${(nowMs - installedAtMs) / 1000}s ago$state$missing)"
     }
 
-    private fun addFeedback(edge: ScreenEdge, configuration: GestureConfiguration, geometry: ScreenGeometry) {
+    private fun addFeedback(edge: ScreenEdge, configuration: GestureConfiguration, geometry: DisplayFrame) {
         if (configuration.edgeAnimation != EdgeAnimation.Off) {
             drops[edge] = EdgeIndicatorOverlay(context, windowManager, edge, geometry, configuration.edgeAnimation)
                 .also { it.install() }
@@ -198,13 +198,13 @@ internal class EdgeStrips(
         }
     }
 
-    private fun addStrip(edge: ScreenEdge, configuration: GestureConfiguration, geometry: ScreenGeometry) {
+    private fun addStrip(edge: ScreenEdge, configuration: GestureConfiguration, geometry: DisplayFrame) {
         val tracker = GestureTracker(
             edge,
             configuration,
             geometry.density,
             // Display coordinates, like the rawX the tracker gets.
-            handleCenterXPx = if (edge == ScreenEdge.BOTTOM) geometry.widthPx / 2f else null,
+            handleCenterXPx = if (edge == ScreenEdge.BOTTOM) geometry.screenWidth / 2f else null,
         )
         val feel = StripFeel(configuration.hapticFeedbackEnabled, configuration.hapticStrength, configuration.hapticConfirmEnabled)
         val view = StripTouchView(context, edge, tracker, feel, bellyByEdge[edge], drops[edge], this)
@@ -223,7 +223,7 @@ internal class EdgeStrips(
         }
     }
 
-    private fun windowParams(edge: ScreenEdge, configuration: GestureConfiguration, geometry: ScreenGeometry): WindowManager.LayoutParams {
+    private fun windowParams(edge: ScreenEdge, configuration: GestureConfiguration, geometry: DisplayFrame): WindowManager.LayoutParams {
         val size = StripSize.of(edge, configuration, geometry, layout)
         return WindowManager.LayoutParams(
             size.widthPx,

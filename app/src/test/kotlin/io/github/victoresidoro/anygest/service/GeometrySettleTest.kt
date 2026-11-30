@@ -24,9 +24,9 @@ import org.junit.Test
 
 class GeometrySettleTest {
 
-    private fun geometry(navBottom: Int) = ScreenGeometry(
-        widthPx = 1_220, heightPx = 2_576, density = 2.75f,
-        navLeftPx = 0, navRightPx = 0, navBottomPx = navBottom,
+    private fun geometry(navBottom: Int) = DisplayFrame(
+        screenWidth = 1_220, screenHeight = 2_576, density = 2.75f,
+        barLeft = 0, barRight = 0, barBottom = navBottom,
     )
 
     @Test
@@ -71,7 +71,7 @@ class GeometrySettleTest {
         assertNull(before.describeChangeTo(geometry(137)))
         assertEquals(
             "width 1220->2576, height 2576->1220 px",
-            before.describeChangeTo(before.copy(widthPx = 2_576, heightPx = 1_220)),
+            before.describeChangeTo(before.copy(screenWidth = 2_576, screenHeight = 1_220)),
         )
     }
 }

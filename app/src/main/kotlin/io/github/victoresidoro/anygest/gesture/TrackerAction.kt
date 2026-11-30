@@ -44,14 +44,14 @@ sealed interface TrackerAction {
     data object Cancelled : TrackerAction
 
     /** Not a gesture. The caller may hand the touch to the app underneath. */
-    data class Passed(val reason: RejectionReason) : TrackerAction
+    data class Passed(val reason: MissReason) : TrackerAction
 }
 
 /** The reason a touch did not become a gesture, as the log spells it. */
-enum class RejectionReason {
-    NO_MOVEMENT,
-    INSUFFICIENT_MOVEMENT,
-    WRONG_DIRECTION,
-    TOO_SLOW_TO_ARM,
-    OFF_AXIS,
+enum class MissReason {
+    STILL,
+    SHORT,
+    BACKWARDS,
+    LATE,
+    SLANTED,
 }
