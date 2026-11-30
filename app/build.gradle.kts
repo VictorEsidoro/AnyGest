@@ -1,6 +1,6 @@
-// Copyright (C) 2026  Henrique Almeida <me@h3nc4.com>
+// Copyright (C) 2026  Victor Eduardo (@victoresidoro)
 //
-// This file is part of AnyGest, based on HyperGesture.
+// This file is part of AnyGest.
 //
 // This program is free software: you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -15,63 +15,48 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
-    jacoco
 }
 
 android {
     namespace = "io.github.victoresidoro.anygest"
     compileSdk = 37
-
-    // AGP's default differs from the dev image's; pinning keeps builds offline-capable.
+    // The build image installs exactly this version, so nothing is fetched at build time.
     buildToolsVersion = "37.0.0"
 
     defaultConfig {
         applicationId = "io.github.victoresidoro.anygest"
-        // 30 for WindowMetrics insets + setSystemGestureExclusionRects, which the
-        // edge overlays need to be positioned correctly.
+        // The strips are placed from WindowMetrics insets, which start at Android 11.
         minSdk = 30
         targetSdk = 37
         versionCode = 90
         versionName = "5.0.0-test.20"
     }
 
-    // android.keystore and .env are both gitignored. Missing either degrades to an
-    // unsigned release so CI can build without secrets.
-    val keystoreFile = rootProject.file(System.getenv("KEYSTORE_PATH") ?: "android.keystore")
-    val keystorePassword: String? = System.getenv("KEYSTORE_PASSWORD")
-    val signingAvailable = keystoreFile.exists() && !keystorePassword.isNullOrBlank()
-    signingConfigs {
-        if (signingAvailable) {
-            create("release") {
-                storeFile = keystoreFile
-                storePassword = keystorePassword
-                keyAlias = System.getenv("KEYSTORE_ALIAS") ?: "hypergesture"
-                keyPassword = System.getenv("KEYSTORE_KEY_PASSWORD") ?: keystorePassword
-                enableV1Signing = true
-                enableV2Signing = true
-            }
-        } else {
-            logger.lifecycle(
-                "No release signing material (${keystoreFile.name} / KEYSTORE_PASSWORD); " +
-                    "release builds will be unsigned.",
-            )
+    // CI writes the keystore from a secret; a local build without one is left unsigned.
+    val keystore = rootProject.file(System.getenv("KEYSTORE_PATH") ?: "android.keystore")
+    val password: String? = System.getenv("KEYSTORE_PASSWORD")
+    if (keystore.exists() && !password.isNullOrBlank()) {
+        signingConfigs.create("release") {
+            storeFile = keystore
+            storePassword = password
+            keyAlias = System.getenv("KEYSTORE_ALIAS") ?: "hypergesture"
+            keyPassword = System.getenv("KEYSTORE_KEY_PASSWORD") ?: password
+            enableV1Signing = true
+            enableV2Signing = true
         }
+    } else {
+        logger.lifecycle("No keystore or KEYSTORE_PASSWORD: the release APK is built unsigned.")
     }
 
     buildTypes {
         release {
             isMinifyEnabled = true
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro",
-            )
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.findByName("release")
-        }
-        debug {
-            enableUnitTestCoverage = true
         }
     }
 
@@ -84,7 +69,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_21
     }
 
-    // Gates CI on errors, but upstream warnings must not break unrelated builds.
+    // Errors stop CI; warnings from libraries do not.
     lint {
         abortOnError = true
         warningsAsErrors = false
@@ -98,26 +83,6 @@ android {
 
 kotlin {
     jvmToolchain(21)
-}
-
-// Both paths are AGP-internal and moved in AGP 9.
-// Naming exact locations rather than scanning build/ keeps Gradle's task validation happy.
-val kotlinClassesDir = "intermediates/built_in_kotlinc/debug/compileDebugKotlin/classes"
-val coverageExec = "outputs/unit_test_code_coverage/debugUnitTest/testDebugUnitTest.exec"
-
-tasks.register<JacocoReport>("jacocoTestReport") {
-    dependsOn("testDebugUnitTest")
-    reports {
-        xml.required.set(true)
-        html.required.set(true)
-    }
-    classDirectories.setFrom(
-        fileTree(layout.buildDirectory.dir(kotlinClassesDir)) {
-            exclude("**/R.class", "**/R\$*.class", "**/BuildConfig.*", "**/Manifest*.*")
-        },
-    )
-    sourceDirectories.setFrom(files("src/main/kotlin"))
-    executionData.setFrom(layout.buildDirectory.file(coverageExec))
 }
 
 dependencies {

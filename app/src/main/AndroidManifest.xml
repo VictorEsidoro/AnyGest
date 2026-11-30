@@ -21,9 +21,9 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <!--
-      No network, storage or overlay permissions. SYSTEM_ALERT_WINDOW is not needed:
-      the edge strips use TYPE_ACCESSIBILITY_OVERLAY. This one is for the navigation
-      subsystem only - Android rebinds the accessibility service itself after boot.
+      Nothing here reaches the network or the user's files, and drawing over other apps is
+      not asked for: the strips are accessibility overlays. The boot broadcast is for the
+      navigation bar alone; Android binds the accessibility service again on its own.
     -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
@@ -48,17 +48,17 @@
     <uses-permission android:name="android.permission.VIBRATE" />
 
     <!--
-      App switching reads which app was in front before this one. The user grants it under
-      Special app access, Usage access, and the gesture reports a failure without it.
+      Usage access tells which apps were in front, in order, for switching apps and for the
+      own Recents. The user turns it on by hand; without it those say so instead of failing quietly.
     -->
     <uses-permission
         android:name="android.permission.PACKAGE_USAGE_STATS"
         tools:ignore="ProtectedPermissions" />
 
     <!--
-      Package visibility, not a permission: since Android 11 getLaunchIntentForPackage returns
-      null for an app we have not declared an interest in, which silently reduced the app
-      switch order to the handful of system packages that are visible by default.
+      Declared so the launcher apps and the default Home are visible to the app (Android 11
+      package visibility); otherwise their launch intents read as missing and the recent apps
+      shrink to the few system packages every app can see.
     -->
     <queries>
         <intent>
