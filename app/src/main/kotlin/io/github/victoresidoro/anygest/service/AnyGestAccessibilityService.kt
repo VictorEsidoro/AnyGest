@@ -85,6 +85,7 @@ class AnyGestAccessibilityService : AccessibilityService() {
     private var pause: PauseController? = null
     private var keeper: NavigationKeeper? = null
     private var notes: DeviceNotes? = null
+    private var recentsGuard: RecentsExitGuard? = null
 
     /** False until the first settings have decided whether to pause straight away. */
     private var running = false
@@ -151,7 +152,10 @@ class AnyGestAccessibilityService : AccessibilityService() {
 
     private fun setUp() {
         if (!scope.isActive) scope = newScope()
-        performer = GestureActionPerformer(this)
+        val guard = RecentsExitGuard(this, mainHandler) { pause }
+        recentsGuard = guard
+        guard.restoreLeftovers()
+        performer = GestureActionPerformer(this, onRecentsOpened = guard::recentsOpened)
         val stripHost = StripHost(
             context = this,
             windowManager = getSystemService(WindowManager::class.java),
@@ -260,6 +264,7 @@ class AnyGestAccessibilityService : AccessibilityService() {
         val packageName = changed.packageName?.toString() ?: return
         Trace.windowChanged("$packageName/${changed.className?.toString().orEmpty()}", changed.eventTime)
         pause?.windowShown(packageName)
+        recentsGuard?.windowShown(packageName)
     }
 
     override fun onInterrupt() = Unit
@@ -307,6 +312,8 @@ class AnyGestAccessibilityService : AccessibilityService() {
         stopStallWatch()
         lockGate?.stop()
         runCatching { unregisterReceiver(powerReceiver) }
+        recentsGuard?.stop()
+        recentsGuard = null
         notes?.stop()
         running = false
         host?.stop()

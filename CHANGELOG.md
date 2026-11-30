@@ -23,6 +23,7 @@ AnyGest's own code base: the parts that still came from HyperGesture are rewritt
 - In test builds the log keeps listing the windows the system shows for 25 seconds after a gesture, not only the first few, so what appears when the recents screen is left can be seen.
 - The bottom strip is never shorter than the system gesture zone (52 dp), even when the bar inset reads zero (it was left at 96 px after the screen was switched off and on).
 - The shortcut to the navigation screen now opens the HyperOS screen with the Gestures / Buttons picker. It used to open an older plain "Navigation mode" page where picking another mode did nothing; the old page stays as a fallback.
+- ADB mode, with a third-party launcher (such as Nova) as the default Home: picking an app from Recents no longer shows the old app and the new one stacked. The HyperOS launcher then opens Recents as an ordinary activity and the picked app is played by the stock task transition. While Recents is open (opened by the AnyGest gesture) the transition and window animation scales are set to 0, then put back as soon as another app is in front. Opening Recents keeps its animation, the originals are saved to disk first and restored after 90 seconds at most or when the service starts again. With the system launcher as the default Home nothing is touched.
 
 ### Português
 
@@ -43,6 +44,7 @@ O código passa a ser todo do AnyGest: as partes que ainda vinham do HyperGestur
 - Nas versões de teste, o log continua listando as janelas que o sistema mostra por 25 segundos depois de um gesto, e não só as primeiras, para ver o que aparece quando a tela de Recentes é fechada.
 - A faixa de baixo nunca fica menor que a zona de gestos do sistema (52 dp), mesmo quando o inset da barra aparece como zero (ela ficava com 96 px depois de apagar e acender a tela).
 - O atalho para a tela de navegação agora abre a tela do HyperOS com a escolha Gestos / Botões. Antes abria uma página simples e antiga, "Modo de navegação", onde escolher outro modo não fazia nada; ela continua como alternativa.
+- Modo ADB, com um launcher de terceiros (como o Nova) como Home padrão: escolher um app nos Recentes não mostra mais o app antigo e o novo empilhados. O launcher do HyperOS abre os Recentes como uma activity comum e o app escolhido é animado pela transição padrão de tarefa. Enquanto os Recentes estão abertos (abertos pelo gesto do AnyGest), as escalas de animação de transição e de janela vão para 0 e voltam assim que outro app aparece. Abrir os Recentes mantém a animação, os valores originais são salvos em disco antes e restaurados após no máximo 90 segundos ou quando o serviço volta a iniciar. Com o launcher do sistema como Home padrão nada é alterado.
 
 ## 4.4.4
 

@@ -30,7 +30,10 @@ import io.github.victoresidoro.anygest.gesture.GestureAction
  * visible reason, so each refusal is written down for the diagnostics screen instead of looking
  * like a recognizer bug.
  */
-class GestureActionPerformer(private val service: AccessibilityService) {
+class GestureActionPerformer(
+    private val service: AccessibilityService,
+    private val onRecentsOpened: () -> Unit = {},
+) {
 
     private val switcher = AppSwitcher(service)
 
@@ -44,7 +47,7 @@ class GestureActionPerformer(private val service: AccessibilityService) {
     private fun dispatch(action: GestureAction): Boolean = when (action) {
         GestureAction.Back -> global(action, AccessibilityService.GLOBAL_ACTION_BACK)
         GestureAction.Home -> global(action, AccessibilityService.GLOBAL_ACTION_HOME)
-        GestureAction.Recents -> global(action, AccessibilityService.GLOBAL_ACTION_RECENTS)
+        GestureAction.Recents -> global(action, AccessibilityService.GLOBAL_ACTION_RECENTS).also { if (it) onRecentsOpened() }
         // Android has no global action for these two, so they launch an app instead.
         GestureAction.PreviousApp -> switcher.step(toPrevious = true)
         GestureAction.NextApp -> switcher.step(toPrevious = false)

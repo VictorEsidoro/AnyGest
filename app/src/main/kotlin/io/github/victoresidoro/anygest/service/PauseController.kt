@@ -49,6 +49,9 @@ internal class PauseController(
     private val poll = Runnable { pollForeground() }
     private val narrow = Runnable { subscribe() }
 
+    /** True while the Recents exit guard needs window changes from every app. */
+    private var wideHeld = false
+
     /** Only a pre-release build (`-test.N`) widens the subscription for the trace. */
     private val testBuild by lazy {
         runCatching {
@@ -65,7 +68,10 @@ internal class PauseController(
     fun subscribe() {
         val info = service.serviceInfo ?: return
         val packages = if (usable()) configuration.pauseApps.toTypedArray() else emptyArray()
-        if (packages.isEmpty()) {
+        if (wideHeld) {
+            info.eventTypes = AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
+            info.packageNames = null
+        } else if (packages.isEmpty()) {
             info.eventTypes = 0
             info.packageNames = null
         } else {
@@ -75,6 +81,12 @@ internal class PauseController(
         service.serviceInfo = info
         updatePolling()
         onSubscribed()
+    }
+
+    /** Window changes from every app while Recents is open, narrowed again when [held] ends. */
+    fun holdWide(held: Boolean) {
+        wideHeld = held
+        subscribe()
     }
 
     /**
