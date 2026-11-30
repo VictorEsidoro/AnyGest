@@ -202,7 +202,7 @@ private fun Carousel(initial: List<String>, onPick: (String) -> Unit, onDismiss:
             state = pager,
             contentPadding = PaddingValues(horizontal = side),
             // The stacked neighbours reach past the viewport, so they are composed ahead.
-            beyondViewportPageCount = 2,
+            beyondViewportPageCount = 3,
             modifier = Modifier
                 .fillMaxWidth()
                 .graphicsLayer {
@@ -215,17 +215,19 @@ private fun Carousel(initial: List<String>, onPick: (String) -> Unit, onDismiss:
         ) { page ->
             val app = apps.getOrNull(page) ?: return@HorizontalPager
             // Positive for cards left of the centre one, negative for those right of it.
-            val signed = (pager.currentPage - page + pager.currentPageOffsetFraction).coerceIn(-2f, 2f)
-            val offset = signed.absoluteValue.coerceAtMost(1f)
+            val signed = (pager.currentPage - page + pager.currentPageOffsetFraction).coerceIn(-1f, STACK_DEPTH)
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                // Stacked: each card is pulled towards the centre one and slides under the card
-                // on its right, so the newest is always on top, as in the system's Recents.
+                // Stacked as in the system's Recents: the older cards on the left slide in under
+                // the one in the middle and peek out, while a newer card on the right keeps its
+                // place and slides over the stack as it comes in. Each card is on top of the
+                // ones on its left.
                 modifier = Modifier
                     .zIndex(page.toFloat())
                     .graphicsLayer {
-                        translationX = signed * cardWidthPx * STACK_OVERLAP
-                        val scale = lerp(1f, SIDE_SCALE, offset)
+                        val under = signed.coerceAtLeast(0f)
+                        translationX = under * cardWidthPx * STACK_OVERLAP
+                        val scale = lerp(1f, SIDE_SCALE, under.coerceAtMost(1f))
                         scaleX = scale
                         scaleY = scale
                     },
@@ -331,7 +333,7 @@ private fun AppCard(
                         bitmap = it.asImageBitmap(),
                         contentDescription = null,
                         filterQuality = FilterQuality.High,
-                        modifier = Modifier.size(with(density) { logoPx.toDp() }),
+                        modifier = Modifier.size(with(density) { it.width.toDp() }),
                     )
                 }
                 Spacer(Modifier.height(12.dp))
@@ -356,8 +358,10 @@ private const val CARD_CORNER_DP = 28
 /** Share of the card width the icon takes. */
 private const val LOGO_SHARE = 0.5f
 private const val SIDE_SCALE = 0.9f
-/** Share of a card's width a neighbour is pulled in by, so it is half covered. */
-private const val STACK_OVERLAP = 0.55f
+/** Share of a card's width an older neighbour slides in by, so it peeks out from under the next. */
+private const val STACK_OVERLAP = 0.6f
+/** How many older cards are drawn peeking out of the stack. */
+private const val STACK_DEPTH = 3f
 private const val ENTRANCE_MS = 220
 private const val ENTRANCE_SCALE = 0.92f
 private const val ENTRANCE_RISE_PX = 120f

@@ -37,11 +37,11 @@ internal class CardLook(val label: String, val color: Int, val onColor: Int, val
 /**
  * Builds a card from the app's own icon, so no screenshot is ever taken.
  *
- * The icon is drawn whole, cut to the system's icon shape exactly as the launcher shows it, at
- * the size it is shown and from the densest version the app ships, so a vector icon comes out
- * sharp at any size. An adaptive icon (almost every app today) gives the card its background
- * layer's colour; an old single-layer icon sits on the colour the app chose for its splash
- * screen or, when it chose none, its most common saturated colour.
+ * An adaptive icon (almost every app today) has two layers. The card takes the background layer's
+ * colour and shows only the foreground, the logo itself, so there is no icon shape or outline on
+ * the card. An old single-layer icon is drawn whole, on the colour the app chose for its splash
+ * screen or, when it chose none, its most common saturated colour. Either way the drawing comes
+ * from the densest version the app ships, at the size it is shown, so a vector logo is sharp.
  */
 internal object CardLooks {
 
@@ -51,10 +51,13 @@ internal object CardLooks {
             packageManager.getApplicationLabel(packageManager.getApplicationInfo(packageName, 0)).toString()
         }.getOrDefault(packageName)
         val icon = sharpestIcon(context, packageName) ?: return look(label, Color.DKGRAY, null)
-        val logo = render(icon, logoPx)
         if (icon is AdaptiveIconDrawable) {
+            // The foreground spans 108 units of which the middle 72 are the logo, so drawing it
+            // 1.5 times the logo size leaves the logo itself at logoPx.
+            val logo = icon.foreground?.let { render(it, (logoPx * FOREGROUND_SCALE).toInt()) }
             return look(label, icon.background?.let(::colorOf) ?: Color.WHITE, logo)
         }
+        val logo = render(icon, logoPx)
         val splash = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) splashColor(context, packageName) else null
         val color = splash?.takeUnless(::isNeutral) ?: logo?.let(::dominant) ?: Color.DKGRAY
         return look(label, color, logo)
@@ -160,6 +163,8 @@ internal object CardLooks {
         for (color in pixels) if (Color.alpha(color) > OPAQUE_ALPHA) action(color)
     }
 
+    /** Size of an adaptive foreground relative to its visible logo (108 / 72). */
+    const val FOREGROUND_SCALE = 1.5f
     private const val SAMPLE_PX = 32
     private const val HUE_BUCKETS = 12
     private const val MIN_SATURATED_SHARE = 0.15f

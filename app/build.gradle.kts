@@ -34,8 +34,8 @@ android {
         // edge overlays need to be positioned correctly.
         minSdk = 30
         targetSdk = 37
-        versionCode = 89
-        versionName = "5.0.0-test.19"
+        versionCode = 90
+        versionName = "5.0.0-test.20"
     }
 
     // android.keystore and .env are both gitignored. Missing either degrades to an
