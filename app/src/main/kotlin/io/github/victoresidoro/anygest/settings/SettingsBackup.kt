@@ -20,6 +20,7 @@ package io.github.victoresidoro.anygest.settings
 import io.github.victoresidoro.anygest.gesture.EdgeAnimation
 import io.github.victoresidoro.anygest.gesture.GestureConfiguration
 import io.github.victoresidoro.anygest.gesture.HapticStrength
+import io.github.victoresidoro.anygest.gesture.RecentsMode
 import io.github.victoresidoro.anygest.gesture.SettingsLimits
 import io.github.victoresidoro.anygest.gesture.SidePosition
 import java.io.StringReader
@@ -68,6 +69,9 @@ object SettingsBackup {
             configuration.circleToSearchFollowsSystemTiming.toString()
         properties["pause_in_apps_enabled"] = configuration.pauseInAppsEnabled.toString()
         properties["pause_apps"] = configuration.pauseApps.sorted().joinToString(",")
+        properties["recents_mode"] = configuration.recentsMode.name
+        properties["recents_exit_transition_scale"] = configuration.recentsExitTransitionScale.toString()
+        properties["recents_exit_window_scale"] = configuration.recentsExitWindowScale.toString()
         val writer = StringWriter()
         properties.store(writer, "AnyGest settings")
         return writer.toString()
@@ -151,6 +155,15 @@ object SettingsBackup {
         }
         read("pause_in_apps_enabled", boolean) { c, v -> c.copy(pauseInAppsEnabled = v) }
         read("pause_apps", ::packageList) { c, v -> c.copy(pauseApps = v) }
+        read("recents_mode", { raw -> RecentsMode.entries.firstOrNull { it.name == raw } }) { c, v ->
+            c.copy(recentsMode = v)
+        }
+        read("recents_exit_transition_scale", float(SettingsLimits.RECENTS_EXIT_SCALE)) { c, v ->
+            c.copy(recentsExitTransitionScale = v)
+        }
+        read("recents_exit_window_scale", float(SettingsLimits.RECENTS_EXIT_SCALE)) { c, v ->
+            c.copy(recentsExitWindowScale = v)
+        }
         return Decoded(result, ignored)
     }
 }

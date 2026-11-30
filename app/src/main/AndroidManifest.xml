@@ -106,6 +106,15 @@
             android:taskAffinity=""
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
+        <!-- AnyGest's own Recents list, opened by the Recents gesture when chosen. Kept out of
+             Recents, in a task of its own, and closed as soon as it is left. -->
+        <activity
+            android:name=".picker.AppPickerActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:taskAffinity="" />
+
         <!-- exported so the system can bind it; the permission limits that to the system. -->
         <service
             android:name=".service.AnyGestAccessibilityService"

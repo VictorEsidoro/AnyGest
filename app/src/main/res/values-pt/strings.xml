@@ -365,4 +365,20 @@
     <string name="power_body_off">Os gestos estão desligados e só voltam quando você ligar. A barra de botões está aparecendo.</string>
     <string name="power_turn_off">Desligar até eu ligar</string>
     <string name="power_turn_on">Ligar</string>
+    <string name="section_recents">Recentes</string>
+    <string name="section_recents_body">O que deslizar e segurar na borda inferior abre.</string>
+    <string name="recents_mode_system">Recentes do sistema</string>
+    <string name="recents_mode_quick_exit">Recentes do sistema, troca rápida</string>
+    <string name="recents_mode_picker">Lista de apps do AnyGest</string>
+    <string name="recents_mode_system_note">A tela de Recentes do próprio celular. Com um launcher de terceiros como Home (como o Nova), escolher um app nela mostra o app antigo e o novo empilhados por um instante: nesse caso o launcher do sistema usa uma transição simples, e nenhum app consegue mudar isso.</string>
+    <string name="recents_mode_quick_exit_note">A mesma tela de Recentes, com as escalas de animação abaixo enquanto ela está aberta, para o app escolhido aparecer sem o quadro empilhado. Elas voltam aos seus valores assim que outro app aparece. Abrir os Recentes mantém a animação. Com o launcher do sistema como Home nada é alterado.</string>
+    <string name="recents_mode_quick_exit_needs_adb">Precisa do modo ADB: sem ele o AnyGest não consegue mudar as escalas de animação, e isto funciona como os Recentes do sistema.</string>
+    <string name="recents_mode_picker_note">Lista própria do AnyGest com os apps usados nas últimas 12 horas, em ícones. O app escolhido abre direto, com a animação normal, qualquer que seja o launcher. Sem prévia das telas: o Android não as entrega a outros apps. Precisa do acesso de uso.</string>
+    <string name="label_recents_transition_scale">Animação de transição com os Recentes abertos</string>
+    <string name="label_recents_window_scale">Animação de janela com os Recentes abertos</string>
+    <string name="value_scale">%1$s×</string>
+    <string name="search_kw_recents">recentes recents multitarefa lista de apps animação escala nova launcher empilhado</string>
+    <string name="picker_title">Apps recentes</string>
+    <string name="picker_empty">Nenhum app recente ainda. A lista se forma conforme você abre apps.</string>
+    <string name="picker_no_usage_access">A lista precisa do acesso de uso, que diz ao AnyGest quais apps você abriu. Conceda e abra a lista de novo.</string>
 </resources>

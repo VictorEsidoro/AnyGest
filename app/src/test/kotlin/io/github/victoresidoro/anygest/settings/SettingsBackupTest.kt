@@ -20,6 +20,7 @@ package io.github.victoresidoro.anygest.settings
 import io.github.victoresidoro.anygest.gesture.EdgeAnimation
 import io.github.victoresidoro.anygest.gesture.GestureConfiguration
 import io.github.victoresidoro.anygest.gesture.HapticStrength
+import io.github.victoresidoro.anygest.gesture.RecentsMode
 import io.github.victoresidoro.anygest.gesture.SidePosition
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -53,6 +54,9 @@ class SettingsBackupTest {
             circleToSearchFollowsSystemTiming = false,
             pauseInAppsEnabled = false,
             pauseApps = setOf("com.example.bank", "br.com.other.bank"),
+            recentsMode = RecentsMode.SystemQuickExit,
+            recentsExitTransitionScale = 0.2f,
+            recentsExitWindowScale = 1f,
         )
 
         val decoded = SettingsBackup.decode(SettingsBackup.encode(original))
@@ -127,6 +131,18 @@ class SettingsBackupTest {
         )!!
 
         assertEquals(GestureConfiguration.DEFAULT_PAUSE_APPS, decoded.configuration.pauseApps)
+        assertEquals(1, decoded.ignored)
+    }
+
+    @Test
+    fun `an animation scale above 1 is skipped and counted`() {
+        val text = SettingsBackup.encode(GestureConfiguration()).replace(
+            "recents_exit_window_scale=0.0",
+            "recents_exit_window_scale=2.0",
+        )
+        val decoded = SettingsBackup.decode(text)
+        assertNotNull(decoded)
+        assertEquals(GestureConfiguration().recentsExitWindowScale, decoded!!.configuration.recentsExitWindowScale, 0f)
         assertEquals(1, decoded.ignored)
     }
 }

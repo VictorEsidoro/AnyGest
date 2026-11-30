@@ -40,6 +40,7 @@ import androidx.core.content.ContextCompat
 import io.github.victoresidoro.anygest.diagnostics.FailureLog
 import io.github.victoresidoro.anygest.diagnostics.Trace
 import io.github.victoresidoro.anygest.gesture.GestureAction
+import io.github.victoresidoro.anygest.gesture.GestureConfiguration
 import io.github.victoresidoro.anygest.gesture.PlatformDefaults
 import io.github.victoresidoro.anygest.gesture.ScreenEdge
 import io.github.victoresidoro.anygest.settings.GestureSettingsRepository
@@ -86,6 +87,9 @@ class AnyGestAccessibilityService : AccessibilityService() {
     private var keeper: NavigationKeeper? = null
     private var notes: DeviceNotes? = null
     private var recentsGuard: RecentsExitGuard? = null
+
+    /** The settings in use, for the parts that read them at the moment of a gesture. */
+    private var configuration = GestureConfiguration()
 
     /** False until the first settings have decided whether to pause straight away. */
     private var running = false
@@ -155,7 +159,13 @@ class AnyGestAccessibilityService : AccessibilityService() {
         val guard = RecentsExitGuard(this, mainHandler) { pause }
         recentsGuard = guard
         guard.restoreLeftovers()
-        performer = GestureActionPerformer(this, onRecentsOpened = guard::recentsOpened)
+        performer = GestureActionPerformer(
+            service = this,
+            recentsMode = { configuration.recentsMode },
+            onQuickExitRecents = {
+                guard.recentsOpened(configuration.recentsExitTransitionScale, configuration.recentsExitWindowScale)
+            },
+        )
         val stripHost = StripHost(
             context = this,
             windowManager = getSystemService(WindowManager::class.java),
@@ -188,6 +198,7 @@ class AnyGestAccessibilityService : AccessibilityService() {
         scope.launch {
             settings.configuration.collect { updated ->
                 val configuration = updated.copy(platform = platformDefaults())
+                this@AnyGestAccessibilityService.configuration = configuration
                 Trace.note(
                     "settings in use: Recents hold ${configuration.recentsHoldMs}ms, bottom swipe " +
                         "${configuration.bottomMinimumSwipeDistanceDp}dp, still box ${configuration.holdStillnessDp}dp",

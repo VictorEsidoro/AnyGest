@@ -24,6 +24,8 @@ import android.widget.Toast
 import io.github.victoresidoro.anygest.R
 import io.github.victoresidoro.anygest.diagnostics.Trace
 import io.github.victoresidoro.anygest.gesture.GestureAction
+import io.github.victoresidoro.anygest.gesture.RecentsMode
+import io.github.victoresidoro.anygest.picker.AppPickerActivity
 
 /**
  * Carries out a gesture's action. HyperOS sometimes answers a global action with false for no
@@ -32,7 +34,10 @@ import io.github.victoresidoro.anygest.gesture.GestureAction
  */
 class GestureActionPerformer(
     private val service: AccessibilityService,
-    private val onRecentsOpened: () -> Unit = {},
+    /** Read at every Recents gesture, so a change in the app applies to the next one. */
+    private val recentsMode: () -> RecentsMode = { RecentsMode.System },
+    /** The system's Recents opened in [RecentsMode.SystemQuickExit]. */
+    private val onQuickExitRecents: () -> Unit = {},
 ) {
 
     private val switcher = AppSwitcher(service)
@@ -47,11 +52,23 @@ class GestureActionPerformer(
     private fun dispatch(action: GestureAction): Boolean = when (action) {
         GestureAction.Back -> global(action, AccessibilityService.GLOBAL_ACTION_BACK)
         GestureAction.Home -> global(action, AccessibilityService.GLOBAL_ACTION_HOME)
-        GestureAction.Recents -> global(action, AccessibilityService.GLOBAL_ACTION_RECENTS).also { if (it) onRecentsOpened() }
+        GestureAction.Recents -> recents()
         // Android has no global action for these two, so they launch an app instead.
         GestureAction.PreviousApp -> switcher.step(toPrevious = true)
         GestureAction.NextApp -> switcher.step(toPrevious = false)
         GestureAction.CircleToSearch -> circleToSearch()
+    }
+
+    /** AnyGest's own list when chosen, falling back to the system's Recents if it cannot open. */
+    private fun recents(): Boolean {
+        val mode = recentsMode()
+        if (mode == RecentsMode.Picker) {
+            if (AppPickerActivity.open(service)) return true
+            fail(GestureAction.Recents, "the app list could not open, system Recents used")
+        }
+        val done = global(GestureAction.Recents, AccessibilityService.GLOBAL_ACTION_RECENTS)
+        if (done && mode == RecentsMode.SystemQuickExit) onQuickExitRecents()
+        return done
     }
 
     // A service that was unbound throws here instead of returning false, and an uncaught throw

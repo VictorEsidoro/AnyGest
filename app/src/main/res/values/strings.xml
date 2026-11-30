@@ -372,4 +372,20 @@
     <string name="power_body_off">The gestures are off and will stay off until you switch them on. The button bar is showing.</string>
     <string name="power_turn_off">Switch off until I switch on</string>
     <string name="power_turn_on">Switch on</string>
+    <string name="section_recents">Recents</string>
+    <string name="section_recents_body">What swipe and hold at the bottom edge opens.</string>
+    <string name="recents_mode_system">System Recents</string>
+    <string name="recents_mode_quick_exit">System Recents, quick switch</string>
+    <string name="recents_mode_picker">AnyGest app list</string>
+    <string name="recents_mode_system_note">The phone\'s own Recents screen. With a third-party launcher as Home (such as Nova), picking an app there shows the old app and the new one stacked for a moment: the system launcher plays a plain transition in that case, and no app can change it.</string>
+    <string name="recents_mode_quick_exit_note">The same Recents screen, with the animation scales below while it is open, so the app you pick appears without the stacked frame. They go back to your values as soon as another app is in front. Opening Recents keeps its animation. With the system launcher as Home nothing is changed.</string>
+    <string name="recents_mode_quick_exit_needs_adb">Needs ADB mode: without it AnyGest cannot change the animation scales and this works like System Recents.</string>
+    <string name="recents_mode_picker_note">AnyGest\'s own list of the apps you used in the last 12 hours, as icons. The picked app opens directly, with the normal animation, whatever the launcher. No previews of the screens: Android does not give them to other apps. Needs usage access.</string>
+    <string name="label_recents_transition_scale">Transition animation while Recents is open</string>
+    <string name="label_recents_window_scale">Window animation while Recents is open</string>
+    <string name="value_scale">%1$s×</string>
+    <string name="search_kw_recents">recents recentes overview multitasking app list animation scale nova launcher stacked</string>
+    <string name="picker_title">Recent apps</string>
+    <string name="picker_empty">No recent apps yet. The list fills in as you open apps.</string>
+    <string name="picker_no_usage_access">The list needs usage access, which tells AnyGest which apps you opened. Grant it, then open the list again.</string>
 </resources>

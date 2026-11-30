@@ -35,8 +35,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import java.util.Locale
+import kotlin.math.roundToInt
 import io.github.victoresidoro.anygest.R
 import io.github.victoresidoro.anygest.gesture.GestureConfiguration
+import io.github.victoresidoro.anygest.gesture.RecentsMode
 import io.github.victoresidoro.anygest.gesture.SettingsLimits
 import io.github.victoresidoro.anygest.setup.SetupFactsReader
 
@@ -77,6 +80,55 @@ internal fun AppSwitchCard(configuration: GestureConfiguration, change: ConfigCh
     }
     if (configuration.appSwitchEnabled) UsageAccessRow()
 }
+
+/**
+ * What the Recents gesture opens. The scale sliders show only for the mode that uses them, and
+ * the list's usage access only for the list.
+ */
+@Composable
+internal fun RecentsCard(configuration: GestureConfiguration, change: ConfigChange, adbMode: Boolean) = Panel {
+    Heading(R.drawable.ic_sym_dashboard_customize, stringResource(R.string.section_recents))
+    Para(stringResource(R.string.section_recents_body))
+    ChoiceGroup(
+        options = RecentsMode.entries,
+        selected = configuration.recentsMode,
+        nameOf = {
+            when (it) {
+                RecentsMode.System -> R.string.recents_mode_system
+                RecentsMode.SystemQuickExit -> R.string.recents_mode_quick_exit
+                RecentsMode.Picker -> R.string.recents_mode_picker
+            }
+        },
+    ) { chosen -> change { it.copy(recentsMode = chosen) } }
+    when (configuration.recentsMode) {
+        RecentsMode.System -> Note(stringResource(R.string.recents_mode_system_note))
+        RecentsMode.SystemQuickExit -> {
+            Note(stringResource(R.string.recents_mode_quick_exit_note))
+            if (!adbMode) Note(stringResource(R.string.recents_mode_quick_exit_needs_adb))
+            ScaleSlider(stringResource(R.string.label_recents_transition_scale), configuration.recentsExitTransitionScale) { v ->
+                change { it.copy(recentsExitTransitionScale = v) }
+            }
+            ScaleSlider(stringResource(R.string.label_recents_window_scale), configuration.recentsExitWindowScale) { v ->
+                change { it.copy(recentsExitWindowScale = v) }
+            }
+        }
+        RecentsMode.Picker -> {
+            Note(stringResource(R.string.recents_mode_picker_note))
+            UsageAccessRow()
+        }
+    }
+}
+
+/** An animation scale from 0 to 1 in steps of 0.1; the slider works in tenths. */
+@Composable
+private fun ScaleSlider(label: String, value: Float, onCommit: (Float) -> Unit) = ThresholdSlider(
+    label = label,
+    value = value * SCALE_STEPS,
+    range = 0f..SCALE_STEPS,
+    formatter = { tenths -> stringResource(R.string.value_scale, String.format(Locale.getDefault(), "%.1f", tenths / SCALE_STEPS)) },
+) { raw -> onCommit(raw.roundToInt() / SCALE_STEPS) }
+
+private const val SCALE_STEPS = 10f
 
 @Composable
 internal fun CircleToSearchCard(configuration: GestureConfiguration, change: ConfigChange) {

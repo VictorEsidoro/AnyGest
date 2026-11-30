@@ -32,8 +32,9 @@ import io.github.victoresidoro.anygest.setup.SecureSettingsAccess
  *
  * With another launcher as Home, the HyperOS launcher opens Recents as an ordinary activity and
  * never starts the recents animation, so picking a card is played by the stock task transition,
- * which shows the two apps stacked. The scales that drive that transition are set to 0 only
- * while Recents is open and put back as soon as another app is in front.
+ * which shows the two apps stacked. The scales that drive that transition are lowered (to the
+ * values chosen in the app, 0 by default) only while Recents is open and put back as soon as
+ * another app is in front.
  *
  * The scales are global settings, so everything here is built to give them back: the originals
  * are written to disk before the first change, a timeout ends any session, and a service that
@@ -49,7 +50,9 @@ internal class RecentsExitGuard(
 
     private var active = false
     private var scaled = false
-    private val applyScale = Runnable { setScales(zero = true) }
+    private var transitionScale = 0f
+    private var windowScale = 0f
+    private val applyScale = Runnable { setScales() }
     private val finish = Runnable { end("window left Recents") }
     private val timeout = Runnable { end("timeout") }
 
@@ -58,9 +61,14 @@ internal class RecentsExitGuard(
         if (preferences.getBoolean(KEY_PENDING, false)) restoreOriginals("left over from an earlier run")
     }
 
-    /** Recents was just asked for through AnyGest. */
-    fun recentsOpened() {
+    /**
+     * Recents was just asked for through AnyGest. [transition] and [window] are the scales used
+     * while it is open, as chosen in the app.
+     */
+    fun recentsOpened(transition: Float, window: Float) {
         if (!worthwhile()) return
+        transitionScale = transition
+        windowScale = window
         if (!active) {
             active = true
             saveOriginals()
@@ -124,16 +132,16 @@ internal class RecentsExitGuard(
     private fun read(key: String): Float =
         runCatching { Settings.Global.getFloat(context.contentResolver, key) }.getOrDefault(1f)
 
-    private fun setScales(zero: Boolean) {
+    private fun setScales() {
         if (!active) return
         val written = runCatching {
             val resolver = context.contentResolver
-            Settings.Global.putFloat(resolver, Settings.Global.TRANSITION_ANIMATION_SCALE, if (zero) 0f else 1f)
-            Settings.Global.putFloat(resolver, Settings.Global.WINDOW_ANIMATION_SCALE, if (zero) 0f else 1f)
+            Settings.Global.putFloat(resolver, Settings.Global.TRANSITION_ANIMATION_SCALE, transitionScale)
+            Settings.Global.putFloat(resolver, Settings.Global.WINDOW_ANIMATION_SCALE, windowScale)
             true
         }.getOrDefault(false)
         scaled = written
-        Trace.note("recents exit guard: animation scales set to 0 -> $written")
+        Trace.note("recents exit guard: scales set to $transitionScale/$windowScale -> $written")
     }
 
     private fun restoreOriginals(reason: String) {

@@ -31,4 +31,5 @@ object SettingsLimits {
     val CIRCLE_TO_SEARCH_HOLD_MS = 250L..900L
     val HOLD_STILLNESS_DP = 1f..100f
     val OFF_AXIS_TOLERANCE = 0.1f..5f
+    val RECENTS_EXIT_SCALE = 0f..1f
 }

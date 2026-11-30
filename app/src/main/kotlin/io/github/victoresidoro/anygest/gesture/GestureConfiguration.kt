@@ -71,6 +71,15 @@ data class GestureConfiguration(
     val pauseInAppsEnabled: Boolean = true,
     /** Apps that refuse to run next to an accessibility service. Empty until the user adds one. */
     val pauseApps: Set<String> = DEFAULT_PAUSE_APPS,
+    /** What the Recents gesture opens. */
+    val recentsMode: RecentsMode = RecentsMode.System,
+    /**
+     * The transition animation scale while Recents is open, in [RecentsMode.SystemQuickExit].
+     * 0 removes the stacked apps when a card is picked with a third-party launcher as Home.
+     */
+    val recentsExitTransitionScale: Float = 0f,
+    /** The window animation scale while Recents is open, in [RecentsMode.SystemQuickExit]. */
+    val recentsExitWindowScale: Float = 0f,
     /** Read from the device each time, never saved. The defaults are AOSP's. */
     val platform: PlatformDefaults = PlatformDefaults(),
 ) {
@@ -126,6 +135,13 @@ data class PlatformDefaults(
         const val MIN_TOUCH_TARGET_DP = 48f
     }
 }
+
+/**
+ * What the Recents gesture opens: the system's Recents, the system's Recents with the animation
+ * scales lowered while it is open (ADB mode, for a third-party launcher as Home), or AnyGest's
+ * own list of recent apps, which opens the picked app directly.
+ */
+enum class RecentsMode { System, SystemQuickExit, Picker }
 
 /** How firm the gesture click is; [Normal] is the system's own. */
 enum class HapticStrength { Light, Normal, Strong }
